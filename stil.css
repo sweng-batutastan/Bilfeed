@@ -1,0 +1,605 @@
+/* Uygulamanın tasarımı: beyaz kâğıt, cam menü, siyah beyaz logo. */
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('font/onest-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: Onest;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('font/onest-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+:root {
+  color-scheme: light dark;
+  --zemin: #e9eaec;
+  --yazi: #121213;
+  --soluk: #56565c;
+  --ana: #0b0b0c;
+  --ana-yazi: #ffffff;
+  --kart: #ffffff;
+  --cizgi: #d3d3d6;
+  --secili: rgb(20 20 24 / 11%);
+  --filigran: #dddee2;
+  --cam: rgb(250 250 252 / 72%);
+  --cam-dolu: #f6f6f8;
+  --isik:
+    inset 0 1px 0 #fff, inset 1px 0 0 rgb(255 255 255 / 80%), inset -1px 0 0 rgb(255 255 255 / 80%),
+    inset 0 -1px 0 rgb(255 255 255 / 50%), 0 10px 28px rgb(20 20 30 / 20%);
+
+  /* Kâğıt iki temada da beyazdır. */
+  --kagit: #fafaf8;
+  --murekkep: #121213;
+  --murekkep-soluk: #55555a;
+  --kesik: #d3d3d6;
+  --nane: #7fdcb5;
+  --limon: #ffd23f;
+
+  --ust-guvenli: env(safe-area-inset-top, 0px);
+  --alt-guvenli: env(safe-area-inset-bottom, 0px);
+  font-family: Onest, system-ui, sans-serif;
+  line-height: 1.45;
+  color: var(--yazi);
+  background: var(--zemin);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #0b0b0c;
+    --yazi: #f6f6f7;
+    --soluk: #a8a8ae;
+    --ana: #ffffff;
+    --ana-yazi: #0b0b0c;
+    --kart: #1a1a1c;
+    --cizgi: #414146;
+    --secili: rgb(255 255 255 / 18%);
+    --filigran: #19191b;
+    --cam: rgb(34 34 38 / 80%);
+    --cam-dolu: #29292d;
+    --isik:
+      inset 0 1px 0 rgb(255 255 255 / 42%), inset 1px 0 0 rgb(255 255 255 / 14%),
+      inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%),
+      0 12px 32px rgb(0 0 0 / 40%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body,
+h1,
+h2,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.ana:focus-visible {
+  outline-color: var(--yazi);
+}
+
+h1:focus {
+  outline: none;
+}
+
+h1,
+h2 {
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.tanimlar {
+  position: absolute;
+}
+
+.golge {
+  stop-color: var(--zemin);
+}
+
+.filigran {
+  position: fixed;
+  z-index: -1;
+  top: -40px;
+  right: -120px;
+  width: clamp(420px, 60vw, 860px);
+  aspect-ratio: 577 / 563;
+  color: var(--filigran);
+}
+
+.soluk {
+  color: var(--soluk);
+}
+
+.ikon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cam {
+  background: var(--cam-dolu);
+  box-shadow: var(--isik);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .cam {
+    background: var(--cam);
+    -webkit-backdrop-filter: blur(22px) saturate(1.9);
+    backdrop-filter: blur(22px) saturate(1.9);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cam {
+    background: var(--cam-dolu);
+  }
+}
+
+.ana {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 0 28px;
+  border-radius: 29px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ana-yazi);
+  background: var(--ana);
+}
+
+.ana:active {
+  transform: scale(0.98);
+}
+
+.etiket {
+  padding: 4px 11px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--murekkep);
+  background: var(--nane);
+}
+
+.etiket.deneme {
+  background: var(--limon);
+}
+
+/* Üst çubuk ve menü: telefonda menü uygulamadaki gibi altta durur. */
+.marka {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--ust-guvenli) + 12px);
+  left: 16px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 48px;
+  padding: 0 18px 0 13px;
+  border-radius: 24px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.marka svg {
+  width: 30px;
+  height: 30px;
+}
+
+.menu {
+  position: fixed;
+  z-index: 2;
+  right: 16px;
+  bottom: calc(var(--alt-guvenli) + 14px);
+  left: 16px;
+  display: flex;
+  gap: 10px;
+  max-width: 528px;
+  margin: 0 auto;
+}
+
+nav {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  height: 66px;
+  padding: 5px;
+  border-radius: 33px;
+}
+
+nav a {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  place-content: center;
+  justify-items: center;
+  border-radius: 28px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.secim-cami {
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: calc(50% - 5px);
+  border-radius: 28px;
+  background: var(--secili);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
+  transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+[data-ekran='versiyonlar'] .secim-cami {
+  transform: translateX(100%);
+}
+
+.yuvarlak {
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 35%);
+}
+
+/* Ekranlar */
+.ekran {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(var(--ust-guvenli) + 84px) 16px calc(var(--alt-guvenli) + 116px);
+}
+
+.giris {
+  display: grid;
+  gap: 36px;
+}
+
+/* Fiş: köşesi logodaki gibi kıvrılan beyaz kâğıt */
+.fis {
+  position: relative;
+  color: var(--murekkep);
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 28%));
+}
+
+.fis-kagit {
+  display: grid;
+  gap: 18px;
+  padding: 32px 22px 16px;
+  border-radius: 20px 20px 0 0;
+  background: var(--kagit);
+}
+
+.fis h1 {
+  font-size: clamp(2.375rem, 5.2vw, 3.5rem);
+}
+
+.aciklama {
+  max-width: 34em;
+  font-size: 1.0625rem;
+  color: var(--murekkep-soluk);
+}
+
+.fis dl > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-top: 1.5px dashed var(--kesik);
+}
+
+.fis dd {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.fis dd strong {
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.fis .ana,
+.onerilen .ana {
+  color: #fff;
+  background: #0b0b0c;
+}
+
+.fis .ana:focus-visible,
+.onerilen .ana:focus-visible {
+  outline-color: #0b0b0c;
+}
+
+.kosul {
+  font-size: 0.9375rem;
+  text-align: center;
+  color: var(--murekkep-soluk);
+}
+
+.fis-alt,
+.fis-kose {
+  display: block;
+  height: 46px;
+  margin-top: -1px;
+}
+
+.fis-alt {
+  margin-left: 100px;
+  border-radius: 0 0 20px;
+  background: var(--kagit);
+}
+
+.fis-kose {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 102px;
+}
+
+.kagit {
+  fill: var(--kagit);
+}
+
+/* Uygulamadan görüntüler */
+.telefonlar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.telefonlar img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid #2c2c30;
+  border-radius: clamp(20px, 3vw, 34px);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 28%);
+}
+
+.telefonlar picture:last-child {
+  margin-top: 36px;
+}
+
+.kurulum {
+  margin-top: 64px;
+}
+
+.kurulum h2 {
+  margin-bottom: 18px;
+  font-size: 1.75rem;
+}
+
+.kurulum ol {
+  display: grid;
+  gap: 0 32px;
+  padding: 0;
+  list-style: none;
+  counter-reset: adim;
+}
+
+.kurulum li {
+  position: relative;
+  padding: 16px 0 16px 46px;
+  border-top: 1.5px dashed var(--cizgi);
+  color: var(--soluk);
+  counter-increment: adim;
+}
+
+.kurulum li::before {
+  content: counter(adim);
+  position: absolute;
+  top: 9px;
+  left: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--yazi);
+}
+
+.kurulum strong {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--yazi);
+}
+
+/* Versiyonlar */
+#versiyonlar-ekrani {
+  max-width: 792px;
+}
+
+#versiyonlar-ekrani h1 {
+  margin: 8px 0 22px;
+  font-size: clamp(2.375rem, 8vw, 3.25rem);
+}
+
+#surumler {
+  display: grid;
+  gap: 16px;
+}
+
+.surum {
+  display: grid;
+  gap: 16px;
+  padding: 22px 20px 20px;
+  border-radius: 26px;
+  background: var(--kart);
+}
+
+.surum.onerilen {
+  --cizgi: var(--kesik);
+  --soluk: var(--murekkep-soluk);
+  color: var(--murekkep);
+  background: var(--kagit);
+}
+
+.surum-ust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--cizgi);
+}
+
+.surum-ust p {
+  font-size: 0.9375rem;
+  color: var(--soluk);
+}
+
+.surum-baslik {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.surum h2 {
+  font-size: 1.875rem;
+}
+
+.notlar {
+  overflow-wrap: anywhere;
+}
+
+.notlar > :first-child {
+  margin-top: 0;
+}
+
+.notlar > :last-child {
+  margin-bottom: 0;
+}
+
+.notlar :is(p, ul, ol) {
+  margin: 10px 0;
+}
+
+.notlar :is(ul, ol) {
+  padding-left: 1.2em;
+}
+
+.notlar li + li {
+  margin-top: 5px;
+}
+
+.notlar :is(h1, h2, h3, h4) {
+  margin: 16px 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.notlar img {
+  max-width: 100%;
+}
+
+#geri-donus {
+  margin-top: 20px;
+}
+
+@media (min-width: 700px) {
+  .fis-kagit {
+    padding: 44px 40px 20px;
+  }
+
+  .kurulum ol {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .surum {
+    padding: 28px 30px;
+  }
+
+  .surum .ana {
+    justify-self: end;
+    min-width: 180px;
+  }
+}
+
+@media (min-width: 900px) {
+  .ekran {
+    padding: 124px 32px 72px;
+  }
+
+  .giris {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .marka {
+    position: fixed;
+    top: 20px;
+    left: max(32px, calc(50vw - 528px));
+    height: 56px;
+    border-radius: 28px;
+  }
+
+  .menu {
+    top: 20px;
+    right: max(32px, calc(50vw - 528px));
+    bottom: auto;
+    left: auto;
+  }
+
+  nav {
+    height: 56px;
+  }
+
+  nav a {
+    grid-auto-flow: column;
+    gap: 8px;
+    padding: 0 20px;
+    font-size: 1rem;
+  }
+
+  .menu .yuvarlak {
+    width: 56px;
+    min-height: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
