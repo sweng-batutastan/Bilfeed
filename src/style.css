@@ -1161,6 +1161,19 @@ nav a {
   padding: 0;
 }
 
+.ai-kutusu {
+  display: grid;
+  gap: 8px;
+}
+
+.panel > .ai-kutusu {
+  margin-top: 16px;
+}
+
+.ai-kutusu p {
+  font-size: 0.875rem;
+}
+
 .onay {
   display: flex;
   gap: 12px;

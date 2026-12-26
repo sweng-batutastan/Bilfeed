@@ -9,7 +9,7 @@ interface FisOkuyucu {
 
 const okuyucu = registerPlugin<FisOkuyucu>('FisOkuyucu')
 
-/** Resim base64 JPEG'dir. Fotoğraf telefondan çıkmaz; android/ içindeki FisOkuyucu.java okur. */
+/** Resim base64 JPEG'dir. Telefonun içinde, android/ altındaki FisOkuyucu.java okur. */
 export async function yaziyiOku(resim: string): Promise<YaziParcasi[]> {
   return (await okuyucu.oku({ resim })).parcalar
 }

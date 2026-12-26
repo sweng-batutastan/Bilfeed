@@ -1,4 +1,5 @@
 // Fiş çekme: fotoğraf alınır, telefonda okunur, kalemler düzeltilip hesaba eklenir.
+import { AI_ADRESI, AiHatasi, aiOku } from './aiFis'
 import { dene, el, panelAc } from './arayuz'
 import { degistir, hesap } from './durum'
 import { EN_BUYUK_ADET, kalemleriEkle, servisDegistir } from './duzenle'
@@ -9,22 +10,33 @@ import { kurusaCevir, tlYaz, tutarYaz } from './para'
 
 /** Uzun fişte küçük harfler okunur kalsın, ama köprüden geçen resim de şişmesin. */
 const EN_UZUN_KENAR = 3200
+/** AI'a giden resim mobil internette de çabuk yüklensin. */
+const AI_KENARI = 2000
 
-async function kucult(dosya: Blob): Promise<string> {
+/** Yeniden çizilen resimde konum gibi fotoğraf bilgileri kalmaz. */
+async function kucult(dosya: Blob, kenar: number): Promise<HTMLCanvasElement> {
   const resim = await createImageBitmap(dosya)
-  const oran = Math.min(1, EN_UZUN_KENAR / Math.max(resim.width, resim.height))
+  const oran = Math.min(1, kenar / Math.max(resim.width, resim.height))
   const tuval = el('canvas', {
     width: Math.round(resim.width * oran),
     height: Math.round(resim.height * oran),
   })
   tuval.getContext('2d')!.drawImage(resim, 0, 0, tuval.width, tuval.height)
   resim.close()
-  return tuval.toDataURL('image/jpeg', 0.9).split(',')[1]!
+  return tuval
+}
+
+async function aiIcinHazirla(dosya: Blob): Promise<Blob> {
+  const tuval = await kucult(dosya, AI_KENARI)
+  return new Promise((tamam, hata) =>
+    tuval.toBlob((b) => (b ? tamam(b) : hata(new Error('Resim hazırlanamadı'))), 'image/jpeg', 0.85),
+  )
 }
 
 async function fisiOku(dosya: Blob): Promise<Fis> {
   const { yaziyiOku } = await import('./android')
-  return fisiCoz(satirlaraAyir(await yaziyiOku(await kucult(dosya))))
+  const resim = (await kucult(dosya, EN_UZUN_KENAR)).toDataURL('image/jpeg', 0.9).split(',')[1]!
+  return fisiCoz(satirlaraAyir(await yaziyiOku(resim)))
 }
 
 /** Okunamazsa nedenini günlüğe yazar, null döner. */
@@ -67,7 +79,7 @@ export function fisCek(bitince: () => void): void {
       const fis = await fisiDene(resim)
       if (!kamera.acik()) return
       let eklendi = false
-      const panel = sonucPaneli(fis, 'Yeniden çek', () => {}, () => {
+      const panel = sonucPaneli(resim, fis, 'Yeniden çek', () => {}, () => {
         eklendi = true
         kamera.kapat()
         bitince()
@@ -100,20 +112,32 @@ async function okumaPaneli(resim: Blob, tekrar: string, bitince: () => void): Pr
   // Beklemeden kapatıldıysa sonuç gösterilmez.
   if (!bekleme.open) return
   bekleme.close()
-  sonucPaneli(fis, tekrar, () => galeridenOku(bitince), bitince)
+  sonucPaneli(resim, fis, tekrar, () => galeridenOku(bitince), bitince)
 }
 
 function sonucPaneli(
+  resim: Blob,
   fis: Fis | null,
   tekrar: string,
   tekrarla: () => void,
   bitince: () => void,
 ): HTMLDialogElement {
-  if (fis?.kalemler.length) {
-    const panel = panelAc(`${fis.kalemler.length} kalem bulundu`)
-    panel.append(kontrolFormu(fis, panel, bitince))
-    return panel
-  }
+  if (!fis?.kalemler.length) return okunamadiPaneli(resim, fis, tekrar, tekrarla, bitince)
+  const panel = panelAc(kalemBasligi(fis))
+  const ai = aiKutusu(resim, panel, bitince)
+  panel.append(kontrolFormu(fis, panel, bitince, ai))
+  return panel
+}
+
+const kalemBasligi = (fis: Fis) => `${fis.kalemler.length} kalem bulundu`
+
+function okunamadiPaneli(
+  resim: Blob,
+  fis: Fis | null,
+  tekrar: string,
+  tekrarla: () => void,
+  bitince: () => void,
+): HTMLDialogElement {
   const panel = panelAc(
     'Fiş okunamadı',
     el('p', {
@@ -122,6 +146,10 @@ function sonucPaneli(
         ? 'Fişte fiyatlı bir satır bulunamadı. Fişi düz bir yere koy, gölge düşürmeden yakından çek.'
         : 'Fotoğraf okunamadı. Bir daha dene.',
     }),
+  )
+  const ai = aiKutusu(resim, panel, bitince)
+  if (ai) panel.append(ai)
+  panel.append(
     el(
       'div',
       { class: 'dugmeler' },
@@ -139,7 +167,60 @@ function sonucPaneli(
   return panel
 }
 
-function kontrolFormu(fis: Fis, panel: HTMLDialogElement, bitince: () => void): HTMLElement {
+/** Fotoğraf ancak buradaki düğmeye basılınca telefondan çıkar. Sonuç aynı panelde gösterilir. */
+function aiKutusu(
+  resim: Blob,
+  panel: HTMLDialogElement,
+  bitince: () => void,
+): HTMLElement | undefined {
+  if (!AI_ADRESI) return
+  const kesici = new AbortController()
+  panel.addEventListener('close', () => kesici.abort())
+  const hata = hataKutusu()
+  const dugme = el('button', {
+    type: 'button',
+    metin: 'AI ile yeniden oku',
+    onclick: async () => {
+      dugme.disabled = true
+      dugme.textContent = 'AI okuyor…'
+      hata.textContent = ''
+      try {
+        const fis = await aiOku(await aiIcinHazirla(resim), kesici.signal)
+        if (!panel.open) return
+        panel.querySelector('h2')!.textContent = kalemBasligi(fis)
+        panel.setAttribute('aria-label', kalemBasligi(fis))
+        panel.querySelector('.panel-ust')!.after(kontrolFormu(fis, panel, bitince))
+        // Telefonun okuduğu kalemlerin ya da "okunamadı" yazısının yerini alır.
+        while (panel.children.length > 2) panel.lastElementChild!.remove()
+        panel.scrollTop = 0
+      } catch (e) {
+        if (!panel.open) return
+        console.warn('AI okuyamadı:', e)
+        hata.textContent = e instanceof AiHatasi ? e.message : 'AI fişi okuyamadı.'
+        dugme.disabled = false
+        dugme.textContent = 'AI ile yeniden oku'
+      }
+    },
+  })
+  return el(
+    'div',
+    { class: 'ai-kutusu' },
+    dugme,
+    el('p', {
+      class: 'soluk',
+      metin:
+        'Basarsan fişin fotoğrafı internet üzerinden Google’a gönderilir. Google onu ürünlerini geliştirmek için kullanabilir.',
+    }),
+    hata,
+  )
+}
+
+function kontrolFormu(
+  fis: Fis,
+  panel: HTMLDialogElement,
+  bitince: () => void,
+  ai?: HTMLElement,
+): HTMLElement {
   type Satir = Record<'ad' | 'adet' | 'fiyat', HTMLInputElement>
   let satirlar: Satir[] = []
   const liste = el('ul', { 'aria-label': 'Fişteki kalemler' })
@@ -158,6 +239,8 @@ function kontrolFormu(fis: Fis, panel: HTMLDialogElement, bitince: () => void): 
     ekleDugmesi.disabled = satirlar.length === 0
     const fark = fis.toplam === null ? 0 : toplam - fis.toplam
     karsilastirma.className = fark ? 'hata' : 'soluk'
+    // Okunanlar fişle tutuyorsa fotoğrafı göndermeye gerek yoktur.
+    if (ai) ai.hidden = fis.toplam !== null && !fark
     karsilastirma.textContent =
       fis.toplam === null
         ? `Toplam ${tlYaz(toplam)}. Fişteki toplam okunamadı, kendin karşılaştır.`
@@ -252,6 +335,7 @@ function kontrolFormu(fis: Fis, panel: HTMLDialogElement, bitince: () => void): 
         ]
       : []),
     karsilastirma,
+    ...(ai ? [ai] : []),
     hata,
     el('div', { class: 'dugmeler' }, ekleDugmesi),
   )
