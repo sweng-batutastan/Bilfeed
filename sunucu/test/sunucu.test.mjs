@@ -62,11 +62,11 @@ test('fişi okutur ve anahtarı cevaba koymaz', async () => {
   const metin = await yanit.text()
   assert.equal(yanit.status, 200)
   assert.equal(yanit.headers.get('Access-Control-Allow-Origin'), 'https://localhost')
-  assert.deepEqual(JSON.parse(metin), { ...FIS, model: 'gemini-3.8-flash' })
+  assert.deepEqual(JSON.parse(metin), { ...FIS, model: 'gemini-3.5-flash-lite' })
   assert.equal(istekler.length, 1)
   assert.ok(!metin.includes('gizli-anahtar'))
   assert.equal(istekler[0].anahtar, 'gizli-anahtar')
-  assert.match(istekler[0].adres, /models\/gemini-3\.8-flash:generateContent$/)
+  assert.match(istekler[0].adres, /models\/gemini-3\.5-flash-lite:generateContent$/)
   assert.equal(istekler[0].govde.contents[0].parts[0].inlineData.data, resim.toString('base64'))
 })
 
@@ -119,19 +119,19 @@ test('Google hatalarını ayırır', async () => {
 
 test('ilk model yoğunsa yedekle okur ve bunu tek okuma sayar', async () => {
   google = (adres) =>
-    adres.includes('3.8') ? new Response('yoğun', { status: 503 }) : geminiCevabi(JSON.stringify(FIS))
-  assert.deepEqual(await (await gonder()).json(), { ...FIS, model: 'gemini-3.5-flash-lite' })
+    adres.includes('lite') ? new Response('yoğun', { status: 503 }) : geminiCevabi(JSON.stringify(FIS))
+  assert.deepEqual(await (await gonder()).json(), { ...FIS, model: 'gemini-3.8-flash' })
   assert.equal((await gonder()).status, 200)
   assert.equal(istekler.length, 4)
 })
 
 test('ilk model yanıt vermezse beklemeyi kesip yedeğe geçer', async () => {
   google = (adres, istek) =>
-    adres.includes('3.8')
+    adres.includes('lite')
       ? new Promise((_, hata) => istek.signal.addEventListener('abort', () => hata(new Error('kesildi'))))
       : geminiCevabi(JSON.stringify(FIS))
   const basla = Date.now()
-  assert.equal((await (await gonder()).json()).model, 'gemini-3.5-flash-lite')
+  assert.equal((await (await gonder()).json()).model, 'gemini-3.8-flash')
   assert.ok(Date.now() - basla < 15_000)
 })
 
