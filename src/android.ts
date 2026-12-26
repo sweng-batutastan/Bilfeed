@@ -15,7 +15,8 @@ export async function yaziyiOku(resim: string): Promise<YaziParcasi[]> {
 }
 
 void App.addListener('backButton', () => {
-  const panel = document.querySelector<HTMLDialogElement>('dialog[open]')
+  // Kamera ekranının üstünde panel açıksa önce panel kapanır.
+  const panel = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
   if (panel) panel.close()
   else if (location.hash) location.hash = ''
   else void App.minimizeApp()

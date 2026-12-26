@@ -2,7 +2,7 @@ import './style.css'
 import { basHarfler, bolusSeridi, dene, el, renkStili, rozet } from './arayuz'
 import { degistir, dinle, hesap, saklandi, silinen } from './durum'
 import { kisiEkle, servisDegistir } from './duzenle'
-import { fisCek } from './fisPaneli'
+import { fisCek, galeridenOku } from './fisPaneli'
 import { hesapla, kalemTutari, type Kalem, type Servis, type Sonuc } from './hesap'
 import { ozetEngeli, ozetMetni } from './ozet'
 import { kalemPaneli, kisiDuzenlePaneli, yeniHesapPaneli } from './paneller'
@@ -326,10 +326,10 @@ if ('Capacitor' in window) {
     servisiYaz()
     location.hash = ''
   }
-  for (const [secici, kamera] of [['.fis-cek', true], ['.fis-galeri', false]] as const) {
+  for (const [secici, oku] of [['.fis-cek', fisCek], ['.fis-galeri', galeridenOku]] as const) {
     document.querySelectorAll<HTMLElement>(secici).forEach((d) => {
       d.hidden = false
-      d.addEventListener('click', () => fisCek(kamera, eklenince))
+      d.addEventListener('click', () => oku(eklenince))
     })
   }
   void import('./android')

@@ -3,13 +3,14 @@ import { dene, el, panelAc } from './arayuz'
 import { degistir, hesap } from './durum'
 import { EN_BUYUK_ADET, kalemleriEkle, servisDegistir } from './duzenle'
 import { fisiCoz, satirlaraAyir, type Fis, type FisKalemi } from './fis'
-import { alan, formYap, hataKutusu } from './paneller'
+import { kameraAc, type Kamera } from './kamera'
+import { alan, formYap, hataKutusu, kalemPaneli } from './paneller'
 import { kurusaCevir, tlYaz, tutarYaz } from './para'
 
 /** Uzun fişte küçük harfler okunur kalsın, ama köprüden geçen resim de şişmesin. */
 const EN_UZUN_KENAR = 3200
 
-async function kucult(dosya: File): Promise<string> {
+async function kucult(dosya: Blob): Promise<string> {
   const resim = await createImageBitmap(dosya)
   const oran = Math.min(1, EN_UZUN_KENAR / Math.max(resim.width, resim.height))
   const tuval = el('canvas', {
@@ -21,15 +22,25 @@ async function kucult(dosya: File): Promise<string> {
   return tuval.toDataURL('image/jpeg', 0.9).split(',')[1]!
 }
 
-async function fisiOku(dosya: File): Promise<Fis> {
+async function fisiOku(dosya: Blob): Promise<Fis> {
   const { yaziyiOku } = await import('./android')
   return fisiCoz(satirlaraAyir(await yaziyiOku(await kucult(dosya))))
 }
 
+/** Okunamazsa nedenini günlüğe yazar, null döner. */
+async function fisiDene(resim: Blob): Promise<Fis | null> {
+  try {
+    return await fisiOku(resim)
+  } catch (e) {
+    console.warn('Fiş okunamadı:', e)
+    return null
+  }
+}
+
 let secici: HTMLInputElement | null = null
 
-/** `bitince`, fişteki servis hesaba yazıldığında formun yenilenmesi içindir. */
-export function fisCek(kamera: boolean, bitince: () => void): void {
+/** Galeriyi ya da telefonun kendi kamerasını açar. */
+function dosyaSec(kamera: boolean, secilince: (resim: Blob) => void): void {
   secici?.remove()
   secici = el('input', {
     type: 'file',
@@ -38,46 +49,94 @@ export function fisCek(kamera: boolean, bitince: () => void): void {
     hidden: true,
     onchange: () => {
       const dosya = secici?.files?.[0]
-      if (dosya) void okumaPaneli(dosya, kamera, bitince)
+      if (dosya) secilince(dosya)
     },
   })
   document.body.append(secici)
   secici.click()
 }
 
-async function okumaPaneli(dosya: File, kamera: boolean, bitince: () => void): Promise<void> {
-  const durum = el('p', { role: 'status', metin: 'Fiş okunuyor…' })
-  const panel = panelAc('Fiş', durum)
-  let fis: Fis | null = null
-  try {
-    fis = await fisiOku(dosya)
-  } catch (e) {
-    console.warn('Fiş okunamadı:', e)
-  }
+/** Galeriden fiş okur. `bitince`, fişteki servis hesaba yazılınca formun yenilenmesi içindir. */
+export function galeridenOku(bitince: () => void): void {
+  dosyaSec(false, (resim) => void okumaPaneli(resim, 'Başka fotoğraf seç', bitince))
+}
+
+export function fisCek(bitince: () => void): void {
+  const kamera: Kamera = kameraAc({
+    cekilince: async (resim) => {
+      const fis = await fisiDene(resim)
+      if (!kamera.acik()) return
+      let eklendi = false
+      const panel = sonucPaneli(fis, 'Yeniden çek', () => {}, () => {
+        eklendi = true
+        kamera.kapat()
+        bitince()
+      })
+      // Panel eklemeden kapatılırsa kameraya dönülür.
+      panel.addEventListener('close', () => {
+        if (!eklendi) kamera.devam()
+      })
+    },
+    galeri: () =>
+      dosyaSec(false, (resim) => {
+        kamera.kapat()
+        void okumaPaneli(resim, 'Başka fotoğraf seç', bitince)
+      }),
+    elleYaz: () => {
+      kamera.kapat()
+      kalemPaneli()
+    },
+    telefonKamerasi: () =>
+      dosyaSec(true, (resim) => {
+        kamera.kapat()
+        void okumaPaneli(resim, 'Başka fotoğraf seç', bitince)
+      }),
+  })
+}
+
+async function okumaPaneli(resim: Blob, tekrar: string, bitince: () => void): Promise<void> {
+  const bekleme = panelAc('Fiş', el('p', { role: 'status', metin: 'Fiş okunuyor…' }))
+  const fis = await fisiDene(resim)
   // Beklemeden kapatıldıysa sonuç gösterilmez.
-  if (!panel.open) return
+  if (!bekleme.open) return
+  bekleme.close()
+  sonucPaneli(fis, tekrar, () => galeridenOku(bitince), bitince)
+}
+
+function sonucPaneli(
+  fis: Fis | null,
+  tekrar: string,
+  tekrarla: () => void,
+  bitince: () => void,
+): HTMLDialogElement {
   if (fis?.kalemler.length) {
-    durum.replaceWith(kontrolFormu(fis, panel, bitince))
-    return
+    const panel = panelAc(`${fis.kalemler.length} kalem bulundu`)
+    panel.append(kontrolFormu(fis, panel, bitince))
+    return panel
   }
-  durum.textContent = fis
-    ? 'Fişte fiyatlı bir satır bulunamadı. Fişi düz bir yere koy, gölge düşürmeden yakından çek.'
-    : 'Fotoğraf okunamadı. Bir daha dene.'
-  panel.append(
+  const panel = panelAc(
+    'Fiş okunamadı',
+    el('p', {
+      role: 'status',
+      metin: fis
+        ? 'Fişte fiyatlı bir satır bulunamadı. Fişi düz bir yere koy, gölge düşürmeden yakından çek.'
+        : 'Fotoğraf okunamadı. Bir daha dene.',
+    }),
     el(
       'div',
       { class: 'dugmeler' },
       el('button', {
         type: 'button',
         class: 'ana',
-        metin: kamera ? 'Yeniden çek' : 'Başka fotoğraf seç',
+        metin: tekrar,
         onclick: () => {
           panel.close()
-          fisCek(kamera, bitince)
+          tekrarla()
         },
       }),
     ),
   )
+  return panel
 }
 
 function kontrolFormu(fis: Fis, panel: HTMLDialogElement, bitince: () => void): HTMLElement {

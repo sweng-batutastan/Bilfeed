@@ -938,6 +938,210 @@ nav a {
   margin-top: 16px;
 }
 
+/* Kamera ekranı iki temada da koyudur */
+.kamera-ekrani {
+  --yazi: #fff;
+  --ana: #fff;
+  --ana-yazi: #0b0b0c;
+  --cam: rgb(38 38 42 / 74%);
+  --cam-dolu: #29292d;
+  --secili: rgb(255 255 255 / 18%);
+  --isik:
+    inset 0 1px 0 rgb(255 255 255 / 42%), inset 1px 0 0 rgb(255 255 255 / 14%),
+    inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%),
+    0 12px 32px rgb(0 0 0 / 40%);
+
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--yazi);
+  background: #000;
+}
+
+.kamera-ekrani video,
+.kamera-ekrani canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+[data-durum='hazir'] video,
+[data-durum='okunuyor'] canvas {
+  opacity: 1;
+}
+
+.kamera-ust {
+  position: absolute;
+  top: calc(var(--ust-guvenli) + 12px);
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.yuvarlak {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 24px;
+}
+
+.yuvarlak[aria-pressed='true'] {
+  color: #121213;
+  background: #ffd23f;
+}
+
+.kamera-durumu {
+  padding: 0 20px;
+  border-radius: 24px;
+  font-weight: 600;
+  line-height: 48px;
+}
+
+.cerceve {
+  position: absolute;
+  top: calc(var(--ust-guvenli) + 78px);
+  right: 24px;
+  bottom: calc(var(--alt-guvenli) + 154px);
+  left: 24px;
+  overflow: hidden;
+}
+
+[data-durum='aciliyor'] .cerceve,
+[data-durum='hata'] .cerceve,
+[data-durum='hata'] .kamera-kumanda .deklansor {
+  visibility: hidden;
+}
+
+.kose {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border: 0 solid #fff;
+}
+
+.sol-ust {
+  top: 0;
+  left: 0;
+  border-width: 5px 0 0 5px;
+  border-top-left-radius: 26px;
+}
+
+.sag-ust {
+  top: 0;
+  right: 0;
+  border-width: 5px 5px 0 0;
+  border-top-right-radius: 26px;
+}
+
+.sag-alt {
+  right: 0;
+  bottom: 0;
+  border-width: 0 5px 5px 0;
+  border-bottom-right-radius: 26px;
+}
+
+.sol-alt {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 5px 5px;
+  border-bottom-left-radius: 26px;
+}
+
+.tarama {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-bottom: 4px solid #ffd23f;
+  filter: drop-shadow(0 0 8px #ffd23f);
+}
+
+[data-durum='okunuyor'] .tarama {
+  display: block;
+  animation: tara 1.4s ease-in-out infinite alternate;
+}
+
+.kamera-ekrani:has(~ .panel[open]) :is(.tarama, .kamera-durumu) {
+  visibility: hidden;
+}
+
+@keyframes tara {
+  from {
+    transform: translateY(-96%);
+  }
+}
+
+.kamera-kumanda {
+  position: absolute;
+  right: 16px;
+  bottom: calc(var(--alt-guvenli) + 24px);
+  left: 16px;
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  align-items: center;
+  max-width: 440px;
+  height: 104px;
+  margin: 0 auto;
+  padding: 0 18px;
+  border-radius: 52px;
+}
+
+.kamera-kumanda > button:not(.deklansor) {
+  padding: 0 12px;
+  justify-self: start;
+  background: none;
+}
+
+.kamera-kumanda > button:last-child {
+  justify-self: end;
+}
+
+.deklansor {
+  width: 80px;
+  height: 80px;
+  padding: 5px;
+  border: 5px solid #fff;
+  border-radius: 40px;
+  background: #fff content-box;
+}
+
+.deklansor:disabled {
+  background: none;
+  opacity: 0.5;
+}
+
+[data-durum='okunuyor'] .kamera-kumanda {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kamera-hatasi {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  left: 16px;
+  display: grid;
+  gap: 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 22px 18px 18px;
+  border-radius: 38px;
+  font-size: 1.0625rem;
+  transform: translateY(-70%);
+}
+
 /* Fişten okunan kalemler */
 .fis-satiri {
   display: grid;
