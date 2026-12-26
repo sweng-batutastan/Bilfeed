@@ -4,7 +4,7 @@ import { kalemYap, type Fis, type FisKalemi } from './fis'
 import { EN_BUYUK_TUTAR } from './para'
 
 /** Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez. */
-export const AI_ADRESI: string = ''
+export const AI_ADRESI: string = 'https://bilfeed-fis.batutastan10.workers.dev'
 
 /** Worker en çok 37 saniye bekler; yavaş internette yüklemeye de pay kalsın. */
 const BEKLEME = 60_000
