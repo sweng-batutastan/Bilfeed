@@ -126,7 +126,10 @@ async function geminiOku(resim: ArrayBuffer, env: Ortam): Promise<Response> {
       },
     )
     if (!yanit.ok) {
-      console.error('Gemini hatası', yanit.status, (await yanit.text()).slice(0, 500))
+      // Nedeni tek satırda yazar: geçersiz anahtar da desteklenmeyen konum da 400 döner.
+      const govde = await yanit.text()
+      const neden = /"message":\s*"((?:[^"\\]|\\.)*)"/.exec(govde)?.[1] ?? govde
+      console.error(`Gemini hatası ${yanit.status}: ${neden.replace(/\s+/g, ' ').slice(0, 300)}`)
       return yanit.status === 429 || yanit.status === 503 ? hata(503, 'yogun') : hata(502, 'okunamadi')
     }
     const { candidates } = await yanit.json<{
