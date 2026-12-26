@@ -116,3 +116,19 @@ describe('fisiCoz', () => {
     expect(fisiCoz(['Merhaba', 'dünya'])).toEqual({ kalemler: [], servis: 0, toplam: null })
   })
 })
+
+it('adet satırı üstteki kalemin tutarını da tutuyorsa fişin düzenine uyulur', () => {
+  const { kalemler } = fisiCoz([
+    '2 ADET x 120,00',
+    'MERCİMEK ÇORBASI *240,00',
+    'ÇOBAN SALATA *150,00',
+    '3 ADET x 50,00',
+    'AYRAN *150,00',
+    'TOPLAM *540,00',
+  ])
+  expect(kalemler.map((k) => [k.ad, k.adet, k.birimFiyat])).toEqual([
+    ['MERCİMEK ÇORBASI', 2, 12000],
+    ['ÇOBAN SALATA', 1, 15000],
+    ['AYRAN', 3, 5000],
+  ])
+})

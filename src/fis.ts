@@ -161,6 +161,8 @@ export function fisiCoz(hamSatirlar: string[]): Fis {
   let bitti = false
   let bekleyenAd = ''
   let bekleyenCarpim: { adet: number; birim: number } | null = null
+  // Bu fişte adet satırının kalemin üstüne yazıldığı kesinleşti mi?
+  let carpimUstte = false
 
   for (const satir of satirlar) {
     const s = sade(satir)
@@ -208,7 +210,7 @@ export function fisiCoz(hamSatirlar: string[]): Fis {
       }
       // Adet ayrı satırdaysa ya üstteki ya alttaki kaleme aittir; tutar hangisini tutuyorsa.
       const onceki = kalemler.at(-1)
-      if (onceki && adet > 1 && onceki.adet === 1 && onceki.birimFiyat === adet * birim) {
+      if (!carpimUstte && onceki && adet > 1 && onceki.adet === 1 && onceki.birimFiyat === adet * birim) {
         kalemler[kalemler.length - 1] = { ...onceki, adet, birimFiyat: birim }
       } else {
         bekleyenCarpim = { adet, birim }
@@ -238,6 +240,7 @@ export function fisiCoz(hamSatirlar: string[]): Fis {
     if (ad) {
       if (bekleyenCarpim && bekleyenCarpim.adet * bekleyenCarpim.birim === tutar) {
         adet = bekleyenCarpim.adet
+        carpimUstte = true
       }
       kalemler.push(kalemYap(ad, adet, tutar))
     }
