@@ -1,0 +1,25 @@
+{
+  "name": "bilfeed",
+  "private": true,
+  "version": "1.2.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "android": "npm run build && cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource-variable/onest": "^6.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1"
+  }
+}

@@ -1,0 +1,27 @@
+# İmza anahtarı ve şifreler: ASLA git'e girmez
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+key.properties
+signing.properties
+.env
+.env.*
+
+# Paketler ve derleme çıktıları
+node_modules/
+dist/
+*.apk
+*.aab
+local.properties
+
+# Kişisel ayarlar ve sistem dosyaları
+.claude/settings.local.json
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bilfeed</string>
+    <string name="title_activity_main">Bilfeed</string>
+    <string name="package_name">com.bilfeed.app</string>
+    <string name="custom_url_scheme">com.bilfeed.app</string>
+</resources>

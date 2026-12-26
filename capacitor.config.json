@@ -1,0 +1,10 @@
+{
+  "appId": "com.bilfeed.app",
+  "appName": "Bilfeed",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
