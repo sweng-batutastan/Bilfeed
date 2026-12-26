@@ -17,7 +17,7 @@ globalThis.fetch = async (adres, istek) => {
     anahtar: istek.headers.get('x-goog-api-key'),
     govde: await istek.json(),
   })
-  return google()
+  return google(String(adres), istek)
 }
 
 const geminiCevabi = (metin) =>
@@ -62,7 +62,8 @@ test('fişi okutur ve anahtarı cevaba koymaz', async () => {
   const metin = await yanit.text()
   assert.equal(yanit.status, 200)
   assert.equal(yanit.headers.get('Access-Control-Allow-Origin'), 'https://localhost')
-  assert.deepEqual(JSON.parse(metin), FIS)
+  assert.deepEqual(JSON.parse(metin), { ...FIS, model: 'gemini-3.8-flash' })
+  assert.equal(istekler.length, 1)
   assert.ok(!metin.includes('gizli-anahtar'))
   assert.equal(istekler[0].anahtar, 'gizli-anahtar')
   assert.match(istekler[0].adres, /models\/gemini-3\.8-flash:generateContent$/)
@@ -114,6 +115,30 @@ test('Google hatalarını ayırır', async () => {
   assert.deepEqual(await (await gonder({ ip: 'b' })).json(), { hata: 'okunamadi' })
   google = () => geminiCevabi('{"kalemler": [')
   assert.deepEqual(await (await gonder({ ip: 'c' })).json(), { hata: 'okunamadi' })
+})
+
+test('ilk model yoğunsa yedekle okur ve bunu tek okuma sayar', async () => {
+  google = (adres) =>
+    adres.includes('3.8') ? new Response('yoğun', { status: 503 }) : geminiCevabi(JSON.stringify(FIS))
+  assert.deepEqual(await (await gonder()).json(), { ...FIS, model: 'gemini-3.5-flash-lite' })
+  assert.equal((await gonder()).status, 200)
+  assert.equal(istekler.length, 4)
+})
+
+test('ilk model yanıt vermezse beklemeyi kesip yedeğe geçer', async () => {
+  google = (adres, istek) =>
+    adres.includes('3.8')
+      ? new Promise((_, hata) => istek.signal.addEventListener('abort', () => hata(new Error('kesildi'))))
+      : geminiCevabi(JSON.stringify(FIS))
+  const basla = Date.now()
+  assert.equal((await (await gonder()).json()).model, 'gemini-3.5-flash-lite')
+  assert.ok(Date.now() - basla < 15_000)
+})
+
+test('anahtar geçersizse yedeği denemez', async () => {
+  google = () => new Response('anahtar', { status: 400 })
+  assert.equal((await gonder()).status, 502)
+  assert.equal(istekler.length, 1)
 })
 
 test('anahtar girilmemişse Google’a gitmez', async () => {

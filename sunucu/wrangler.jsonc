@@ -9,7 +9,8 @@
   // Google bazı bölgelerden gelen istekleri reddediyor; Worker hep Frankfurt'ta çalışsın.
   "placement": { "region": "aws:eu-central-1" },
   "vars": {
-    "MODEL": "gemini-3.8-flash",
+    // Sırayla denenir: ilki yoğunsa hızlı ve hafif olan yedek okur.
+    "MODELLER": ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
     // Bir günde bütün kullanıcıların ve tek bir bağlantının okutabileceği fiş sayısı.
     "GUNLUK_SINIR": 50,
     "KISI_SINIRI": 10

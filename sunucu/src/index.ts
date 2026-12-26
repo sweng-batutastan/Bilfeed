@@ -11,7 +11,9 @@ interface Ortam extends Env {
 /** Android uygulamasının sayfaları bu adresten açılır. */
 const UYGULAMA = 'https://localhost'
 const EN_BUYUK_RESIM = 3 * 1024 * 1024
-const GOOGLE_BEKLEME = 40_000
+/** Yoğun saatte ilk model çok geç yanıt verebiliyor; uzun beklemek yerine yedeğe geçilir. */
+const ILK_BEKLEME = 12_000
+const SON_BEKLEME = 25_000
 
 const ISTEM = `Fotoğraftaki restoran fişini ya da adisyonu oku.
 - kalemler: Yenen ve içilen her satır, fişteki sırayla. Kuver de kalemdir.
@@ -92,63 +94,70 @@ function cevap(durum: number, govde: unknown): Response {
 const hata = (durum: number, kod: 'istek' | 'resim' | 'sinir' | 'yogun' | 'okunamadi') =>
   cevap(durum, { hata: kod })
 
+/** Modeller sırayla denenir; biri yoğunsa ya da okuyamazsa sıradakine geçilir. */
 async function geminiOku(resim: ArrayBuffer, env: Ortam): Promise<Response> {
-  let yanit: Response
-  try {
-    yanit = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${env.MODEL}:generateContent`,
+  const govde = JSON.stringify({
+    contents: [
       {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  inlineData: {
-                    mimeType: 'image/jpeg',
-                    data: Buffer.from(resim).toString('base64'),
-                  },
-                },
-                { text: ISTEM },
-              ],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            responseJsonSchema: SEMA,
-            thinkingConfig: { thinkingLevel: 'low' },
-            maxOutputTokens: 8192,
-          },
-        }),
-        signal: AbortSignal.timeout(GOOGLE_BEKLEME),
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType: 'image/jpeg', data: Buffer.from(resim).toString('base64') } },
+          { text: ISTEM },
+        ],
       },
-    )
-    if (!yanit.ok) {
-      // Nedeni tek satırda yazar: geçersiz anahtar da desteklenmeyen konum da 400 döner.
-      const govde = await yanit.text()
-      const neden = /"message":\s*"((?:[^"\\]|\\.)*)"/.exec(govde)?.[1] ?? govde
-      console.error(`Gemini hatası ${yanit.status}: ${neden.replace(/\s+/g, ' ').slice(0, 300)}`)
-      return yanit.status === 429 || yanit.status === 503 ? hata(503, 'yogun') : hata(502, 'okunamadi')
-    }
-    const { candidates } = await yanit.json<{
-      candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[]
-    }>()
-    const metin = (candidates?.[0]?.content?.parts ?? [])
-      .filter((p) => !p.thought)
-      .map((p) => p.text ?? '')
-      .join('')
+    ],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseJsonSchema: SEMA,
+      thinkingConfig: { thinkingLevel: 'low' },
+      maxOutputTokens: 8192,
+    },
+  })
+  let sonHata = hata(503, 'yogun')
+  for (const [sira, model] of env.MODELLER.entries()) {
     try {
-      return cevap(200, JSON.parse(metin))
-    } catch {
-      console.error('Gemini cevabı okunamadı', candidates?.[0]?.finishReason)
-      return hata(502, 'okunamadi')
+      const yanit = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY! },
+          body: govde,
+          signal: AbortSignal.timeout(sira < env.MODELLER.length - 1 ? ILK_BEKLEME : SON_BEKLEME),
+        },
+      )
+      if (!yanit.ok) {
+        // Nedeni tek satırda yazar: geçersiz anahtar da desteklenmeyen konum da 400 döner.
+        const metin = await yanit.text()
+        const neden = /"message":\s*"((?:[^"\\]|\\.)*)"/.exec(metin)?.[1] ?? metin
+        console.error(`${model} hatası ${yanit.status}: ${neden.replace(/\s+/g, ' ').slice(0, 300)}`)
+        const yogun = yanit.status === 429 || yanit.status >= 500
+        sonHata = yogun ? hata(503, 'yogun') : hata(502, 'okunamadi')
+        // Anahtar ya da izin sorunu öbür modelde de aynıdır.
+        if ([400, 401, 403].includes(yanit.status)) break
+        continue
+      }
+      const { candidates } = await yanit.json<{
+        candidates?: {
+          finishReason?: string
+          content?: { parts?: { text?: string; thought?: boolean }[] }
+        }[]
+      }>()
+      const metin = (candidates?.[0]?.content?.parts ?? [])
+        .filter((p) => !p.thought)
+        .map((p) => p.text ?? '')
+        .join('')
+      try {
+        return cevap(200, { ...JSON.parse(metin), model })
+      } catch {
+        console.error(`${model} cevabı okunamadı: ${candidates?.[0]?.finishReason}`)
+        sonHata = hata(502, 'okunamadi')
+      }
+    } catch (e) {
+      console.error(`${model} yanıt vermedi: ${e}`)
+      sonHata = hata(504, 'yogun')
     }
-  } catch (e) {
-    console.error('Gemini yanıt vermedi', e)
-    return hata(504, 'yogun')
   }
+  return sonHata
 }
 
 export default {

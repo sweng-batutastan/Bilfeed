@@ -6,7 +6,7 @@ import { EN_BUYUK_TUTAR } from './para'
 /** Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez. */
 export const AI_ADRESI: string = ''
 
-/** Worker en çok 40 saniye bekler; yavaş internette yüklemeye de pay kalsın. */
+/** Worker en çok 37 saniye bekler; yavaş internette yüklemeye de pay kalsın. */
 const BEKLEME = 60_000
 
 /** Kullanıcıya olduğu gibi gösterilecek hata. */
