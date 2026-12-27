@@ -25,3 +25,8 @@ local.properties
 *.log
 .DS_Store
 Thumbs.db
+
+# Worker: gizli değişkenler ve üretilen dosyalar
+.dev.vars*
+.wrangler/
+sunucu/worker-configuration.d.ts

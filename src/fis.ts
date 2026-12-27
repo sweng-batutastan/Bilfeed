@@ -136,7 +136,8 @@ function adiTemizle(metin: string): string {
   return (ad.match(/\p{L}/gu)?.length ?? 0) >= 2 ? ad.slice(0, 60).trim() : ''
 }
 
-function kalemYap(ad: string, adet: number, toplam: number): FisKalemi {
+/** Tutar adede tam bölünmüyorsa satır tek kalem olur, adet ada yazılır. */
+export function kalemYap(ad: string, adet: number, toplam: number): FisKalemi {
   return toplam % adet === 0
     ? { ad, adet, birimFiyat: toplam / adet }
     : { ad: `${adet} × ${ad}`.slice(0, 60), adet: 1, birimFiyat: toplam }

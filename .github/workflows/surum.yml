@@ -1,0 +1,115 @@
+name: Sürüm
+
+# Her değişiklikte APK derlenip sınanır. main'e yeni bir sürüm numarası gelince
+# APK imzalanır (Batu'nun onayıyla) ve ön sürüm olarak yayınlanır.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Elle çalıştırınca anahtar denenir: APK imzalanır, doğrulanır, yayınlanmaz.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surum-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    name: Derle ve sına
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
+      kod: ${{ steps.surum.outputs.kod }}
+      yeni: ${{ steps.surum.outputs.yeni }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Sürüm numarasını ve notlarını denetle
+        id: surum
+        run: node surum/numara.mjs
+      - run: npm ci
+      - run: npm test
+      - run: npm run android
+      - name: İmzasız APK'yı derle
+        working-directory: android
+        run: bash ./gradlew assembleRelease --no-daemon
+      - name: İmzasız APK'yı sakla
+        if: steps.surum.outputs.yeni == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: imzasiz
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  # Anahtar yalnızca bu işe verilir. Burada npm ya da Gradle çalışmaz.
+  imzala:
+    name: İmzala
+    needs: derle
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.derle.outputs.yeni == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: imzalama
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imzasiz
+          path: imzasiz
+      - name: İmzala ve imzayı doğrula
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SURUM: ${{ needs.derle.outputs.surum }}
+          KOD: ${{ needs.derle.outputs.kod }}
+        run: bash surum/imzala.sh imzasiz/app-release-unsigned.apk "Bilfeed-$SURUM.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: imzali
+          path: Bilfeed-${{ needs.derle.outputs.surum }}.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  yayinla:
+    name: Yayınla
+    needs: [derle, imzala]
+    if: github.event_name == 'push' && needs.derle.outputs.yeni == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imzali
+      - name: Ön sürüm olarak yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ needs.derle.outputs.surum }}
+          KOD: ${{ needs.derle.outputs.kod }}
+        run: |
+          bash surum/denetle.sh "Bilfeed-$SURUM.apk"
+          gh release create "v$SURUM" "Bilfeed-$SURUM.apk" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Bilfeed $SURUM" --notes-file "surum-notlari/$SURUM.md" --prerelease

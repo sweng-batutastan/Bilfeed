@@ -1,0 +1,18 @@
+{
+  "name": "bilfeed-sunucu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "yayinla": "wrangler deploy",
+    "anahtar": "wrangler secret put GEMINI_API_KEY",
+    "gunluk": "wrangler tail",
+    "dene": "node dene.mjs",
+    "tur": "wrangler types && tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

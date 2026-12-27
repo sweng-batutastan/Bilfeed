@@ -2,7 +2,7 @@
 
 Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin yediğini seç, kimin ne ödeyeceğini gör ve özeti WhatsApp'a yapıştır.
 
-- Fiş, telefonun içinde okunur; fotoğraf hiçbir yere gönderilmez.
+- Fiş önce telefonun içinde okunur. Okunanlar toplamı tutmazsa istersen AI'a okutabilirsin; fotoğraf ancak o düğmeye basınca Google'a gider.
 - Hesap yalnızca cihazda saklanır, internetsiz de çalışır.
 - Fiş çekme yalnızca Android uygulamasında var. Web sürümünde kalemler elle yazılır.
 
@@ -15,6 +15,10 @@ npm test        # testler
 npm run build   # web sürümünü derle
 ```
 
+## AI ile okuma
+
+Uygulama Gemini'ye [`sunucu/`](sunucu/) içindeki Cloudflare Worker üzerinden ulaşır. Worker'ın adresi `src/aiFis.ts` içindeki `AI_ADRESI` değeridir; boş bırakılırsa AI düğmesi görünmez.
+
 ## Android
 
 JDK 21 ve Android SDK gerekir. SDK'nın yerini `android/local.properties` dosyasında `sdk.dir` ile belirt.
@@ -26,3 +30,13 @@ cd android
 ```
 
 Çıkan APK imzasızdır. İmza anahtarı bu depoda yoktur ve hiçbir zaman eklenmemelidir.
+
+## Yeni sürüm çıkarma
+
+1. `android/app/build.gradle` içinde `versionName` ve `versionCode` değerini, `package.json` içinde `version` değerini büyüt.
+2. Yenilikleri Türkçe olarak `surum-notlari/<sürüm>.md` dosyasına yaz.
+3. `main` dalına birleştir.
+
+Gerisini GitHub Actions yapar ([`surum.yml`](.github/workflows/surum.yml)): APK'yı derler, `imzalama` ortamındaki onaydan sonra imzalar, imzanın önceki sürümlerle aynı olduğunu doğrular ve ön sürüm olarak yayınlar. Telefonda denedikten sonra sürümün "pre-release" işaretini GitHub'da kaldır. Sürüm numarası değişmeyen birleştirmeler yayın çıkarmaz.
+
+Anahtar ve şifre yalnızca `imzalama` ortamının gizli alanlarında durur (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`). Anahtarı yayın yapmadan denemek için Actions sayfasında "Sürüm" işini `main` dalında elle çalıştır.
