@@ -7,7 +7,7 @@ export function ozetEngeli(hesap: Hesap, sonuc: Sonuc): string | null {
   if (hesap.kisiler.length === 0) return 'Özet için önce kişi ekle.'
   if (hesap.kalemler.length === 0) return 'Özet için önce kalem ekle.'
   if (sonuc.atanmamisKalemler.length > 0) {
-    return 'Kopyalamak için önce her kalemi kimin paylaştığını seç.'
+    return 'Paylaşmak için önce her kalemi kimin paylaştığını seç.'
   }
   // Bütün kalemler 0 TL ise sabit servisin dağıtılacağı bir oran yoktur.
   if (sonuc.atanmamisTutar > 0) return 'Harcama 0 TL olduğu için servis kişilere dağıtılamıyor.'
