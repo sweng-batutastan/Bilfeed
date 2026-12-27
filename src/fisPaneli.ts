@@ -147,6 +147,16 @@ function okunamadiPaneli(
         : 'Fotoğraf okunamadı. Bir daha dene.',
     }),
   )
+  // Karanlık, bulanık ya da yarım çıkmış fotoğrafı kullanıcı kendisi görsün.
+  const adres = URL.createObjectURL(resim)
+  panel.addEventListener('close', () => URL.revokeObjectURL(adres))
+  const onizleme = el('img', {
+    class: 'okunan-foto',
+    src: adres,
+    alt: 'Okunmaya çalışılan fotoğraf',
+    onerror: () => onizleme.remove(),
+  })
+  panel.append(onizleme)
   const ai = aiKutusu(resim, panel, bitince)
   if (ai) panel.append(ai)
   panel.append(
@@ -185,7 +195,11 @@ function aiKutusu(
       dugme.textContent = 'AI okuyor…'
       hata.textContent = ''
       try {
-        const fis = await aiOku(await aiIcinHazirla(resim), kesici.signal)
+        const jpeg = await aiIcinHazirla(resim).catch((e: unknown) => {
+          console.warn('Fotoğraf hazırlanamadı:', e)
+          throw new AiHatasi('Fotoğraf açılamadı. Fişi yeniden çek.')
+        })
+        const fis = await aiOku(jpeg, kesici.signal)
         if (!panel.open) return
         panel.querySelector('h2')!.textContent = kalemBasligi(fis)
         panel.setAttribute('aria-label', kalemBasligi(fis))
