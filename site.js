@@ -1,6 +1,7 @@
 // Sürümler GitHub Releases'ten okunur. Yeni bir release yayınlanınca site kendiliğinden güncellenir.
 const DEPO = 'sweng-batutastan/Bilfeed'
 const KAYIT = 'bilfeed-site.surumler'
+const ILK_KARARLI = '1.6'
 
 const bul = (id) => document.getElementById(id)
 
@@ -64,6 +65,9 @@ function surumKarti(surum, onerilen) {
   else notlar.append(el('p', { textContent: 'Bu sürüm için not yazılmamış.' }))
   const baslik = el('div', { className: 'surum-baslik' }, el('h2', { textContent: surum.no }))
   if (onerilen) baslik.append(el('span', { className: 'etiket', textContent: 'Önerilen' }))
+  if (surum.no === ILK_KARARLI && !surum.deneme) {
+    baslik.append(el('span', { className: 'etiket', textContent: 'İlk kararlı sürüm' }))
+  }
   if (surum.deneme) baslik.append(el('span', { className: 'etiket deneme', textContent: 'Deneme' }))
   return el(
     'article',
@@ -98,6 +102,7 @@ function ciz(surumler) {
   bul('geri-donus').hidden = surumler.length < 2
   if (!son) return
   bul('son-no').textContent = son.no
+  if (son.no === ILK_KARARLI) bul('son-etiket').textContent = 'İlk kararlı sürüm'
   bul('son-tarih').textContent = tarihYaz(son.tarih)
   bul('son-boyut').textContent = boyutYaz(son.boyut)
   bul('son-bilgi').hidden = false

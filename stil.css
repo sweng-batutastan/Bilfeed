@@ -282,7 +282,7 @@ nav a {
 .ekran {
   max-width: 1120px;
   margin: 0 auto;
-  padding: calc(var(--ust-guvenli) + 84px) 16px calc(var(--alt-guvenli) + 116px);
+  padding: calc(var(--ust-guvenli) + 84px) 16px calc(var(--alt-guvenli) + 24px);
 }
 
 .giris {
@@ -375,6 +375,20 @@ nav a {
 
 .kagit {
   fill: var(--kagit);
+}
+
+/* Gizlilik ve koşullar bağlantıları */
+.alt-bilgi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: center;
+  padding: 0 16px calc(var(--alt-guvenli) + 110px);
+  color: var(--soluk);
+}
+
+.alt-bilgi a {
+  padding: 12px 0;
 }
 
 /* Uygulamadan görüntüler */
@@ -488,6 +502,7 @@ nav a {
 
 .surum-baslik {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }
@@ -556,7 +571,11 @@ nav a {
 
 @media (min-width: 900px) {
   .ekran {
-    padding: 124px 32px 72px;
+    padding: 124px 32px 40px;
+  }
+
+  .alt-bilgi {
+    padding-bottom: 32px;
   }
 
   .giris {
