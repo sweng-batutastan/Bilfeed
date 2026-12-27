@@ -1418,6 +1418,89 @@ nav a {
   accent-color: var(--ana);
 }
 
+.izin h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.izin .onay {
+  align-items: flex-start;
+}
+
+/* Gizlilik, koşullar ve lisanslar: hem ayrı sayfa hem uygulamada panel */
+.hakkinda-ac {
+  justify-self: center;
+  color: var(--soluk);
+}
+
+.hakkinda,
+.metin {
+  display: grid;
+  gap: 14px;
+}
+
+.hakkinda a {
+  display: grid;
+  min-height: 48px;
+  place-content: center;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.metin {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.metin h2 {
+  margin-top: 10px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.metin ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.metin a,
+.metin-alt a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.metin summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.metin pre {
+  margin: 0;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+main.metin,
+.metin-alt {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: calc(var(--ust-guvenli) + 40px) 20px 32px;
+}
+
+.metin-alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-top: 0;
+}
+
+.metin-alt a {
+  padding: 12px 0;
+}
+
 /* Bildirim */
 .bildirim {
   display: flex;

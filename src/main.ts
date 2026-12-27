@@ -6,6 +6,7 @@ import { degistir, dinle, geriAl, hesap, saklandi, silinen, yenidenOku } from '.
 import { kisiEkle, servisDegistir } from './duzenle'
 import { fisCek, galeridenOku } from './fisPaneli'
 import { gecmisEkraniniCiz } from './gecmisEkrani'
+import { hakkindaPaneli } from './hakkinda'
 import { grupPaneli, gruplariCiz } from './gruplar'
 import { hesapla, type Kalem, type Servis, type Sonuc } from './hesap'
 import { ozetEngeli, ozetMetni } from './ozet'
@@ -285,6 +286,7 @@ kisiFormu.addEventListener('submit', (olay) => {
   ad.focus()
 })
 kisiFormu.addEventListener('input', () => (bul('kisi-hata').textContent = ''))
+bul('hakkinda-ac').addEventListener('click', hakkindaPaneli)
 bul('yeni-hesap').addEventListener('click', () => yeniHesapPaneli(hesabaGec))
 bul('grup-kaydet').addEventListener('click', () => grupPaneli())
 bul('kart-paylas').addEventListener('click', () => void ozetKartiniPaylas())

@@ -4,6 +4,7 @@ import { dene, el, panelAc } from './arayuz'
 import { degistir, hesap } from './durum'
 import { EN_BUYUK_ADET, kalemleriEkle, servisDegistir } from './duzenle'
 import { fisiCoz, satirlaraAyir, type Fis, type FisKalemi } from './fis'
+import { izinIste } from './hakkinda'
 import { kameraAc, type Kamera } from './kamera'
 import { alan, formYap, hataKutusu, kalemPaneli } from './paneller'
 import { kurusaCevir, tlYaz, tutarYaz } from './para'
@@ -187,34 +188,36 @@ function aiKutusu(
   const kesici = new AbortController()
   panel.addEventListener('close', () => kesici.abort())
   const hata = hataKutusu()
+  const oku = async () => {
+    dugme.disabled = true
+    dugme.textContent = 'AI okuyor…'
+    hata.textContent = ''
+    try {
+      const jpeg = await aiIcinHazirla(resim).catch((e: unknown) => {
+        console.warn('Fotoğraf hazırlanamadı:', e)
+        throw new AiHatasi('Fotoğraf açılamadı. Fişi yeniden çek.')
+      })
+      const fis = await aiOku(jpeg, kesici.signal)
+      if (!panel.open) return
+      panel.querySelector('h2')!.textContent = kalemBasligi(fis)
+      panel.setAttribute('aria-label', kalemBasligi(fis))
+      panel.querySelector('.panel-ust')!.after(kontrolFormu(fis, panel, bitince))
+      // Telefonun okuduğu kalemlerin ya da "okunamadı" yazısının yerini alır.
+      while (panel.children.length > 2) panel.lastElementChild!.remove()
+      panel.scrollTop = 0
+    } catch (e) {
+      if (!panel.open) return
+      console.warn('AI okuyamadı:', e)
+      hata.textContent = e instanceof AiHatasi ? e.message : 'AI fişi okuyamadı.'
+      dugme.disabled = false
+      dugme.textContent = 'AI ile yeniden oku'
+    }
+  }
   const dugme = el('button', {
     type: 'button',
     metin: 'AI ile yeniden oku',
-    onclick: async () => {
-      dugme.disabled = true
-      dugme.textContent = 'AI okuyor…'
-      hata.textContent = ''
-      try {
-        const jpeg = await aiIcinHazirla(resim).catch((e: unknown) => {
-          console.warn('Fotoğraf hazırlanamadı:', e)
-          throw new AiHatasi('Fotoğraf açılamadı. Fişi yeniden çek.')
-        })
-        const fis = await aiOku(jpeg, kesici.signal)
-        if (!panel.open) return
-        panel.querySelector('h2')!.textContent = kalemBasligi(fis)
-        panel.setAttribute('aria-label', kalemBasligi(fis))
-        panel.querySelector('.panel-ust')!.after(kontrolFormu(fis, panel, bitince))
-        // Telefonun okuduğu kalemlerin ya da "okunamadı" yazısının yerini alır.
-        while (panel.children.length > 2) panel.lastElementChild!.remove()
-        panel.scrollTop = 0
-      } catch (e) {
-        if (!panel.open) return
-        console.warn('AI okuyamadı:', e)
-        hata.textContent = e instanceof AiHatasi ? e.message : 'AI fişi okuyamadı.'
-        dugme.disabled = false
-        dugme.textContent = 'AI ile yeniden oku'
-      }
-    },
+    'data-odak': 'ai-oku',
+    onclick: () => izinIste(() => void oku()),
   })
   return el(
     'div',
@@ -223,7 +226,7 @@ function aiKutusu(
     el('p', {
       class: 'soluk',
       metin:
-        'Basarsan fişin fotoğrafı internet üzerinden Google’a gönderilir. Google onu ürünlerini geliştirmek için kullanabilir.',
+        'Fişin fotoğrafı internet üzerinden Google’a gönderilir. Google onu ürünlerini geliştirmek için kullanabilir. Üstünde kişisel bilgi varsa gönderme.',
     }),
     hata,
   )

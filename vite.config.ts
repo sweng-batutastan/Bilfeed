@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
+import paket from './package.json' with { type: 'json' }
 
 /** Derleme bitince bütün çıktı dosyalarını önbelleğe alan sw.js'i üretir. */
 function internetsizCalisma(): Plugin {
@@ -37,4 +38,11 @@ export default defineConfig({
   // Göreli yollar: aynı derleme hem GitHub Pages alt klasöründe hem APK içinde çalışır.
   base: './',
   plugins: [internetsizCalisma()],
+  // Hakkında panelinde yazan sürüm: 1.6.0 → 1.6
+  define: { __SURUM__: JSON.stringify(paket.version.replace(/\.0$/, '')) },
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'gizlilik.html', 'kosullar.html', 'lisanslar.html'],
+    },
+  },
 })

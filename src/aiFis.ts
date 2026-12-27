@@ -13,6 +13,7 @@ const BEKLEME = 60_000
 export class AiHatasi extends Error {}
 
 const HATALAR: Record<string, string> = {
+  bolge: 'AI ile okuma bulunduğun ülkede kapalı. Kalemleri elle düzeltebilirsin.',
   sinir: 'Bugünkü AI okuma sınırı doldu. Yarın yeniden dene ya da kalemleri elle düzelt.',
   yogun: 'AI şu an yanıt vermiyor. Biraz sonra yeniden dene.',
 }

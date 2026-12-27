@@ -24,6 +24,12 @@ npm run build   # web sürümünü derle
 
 Uygulama Gemini'ye [`sunucu/`](sunucu/) içindeki Cloudflare Worker üzerinden ulaşır. Worker'ın adresi `src/aiFis.ts` içindeki `AI_ADRESI` değeridir; boş bırakılırsa AI düğmesi görünmez.
 
+Düğmeye ilk basışta uygulama açık rıza ve 18 yaş onayı ister (`src/hakkinda.ts`). Gönderilen veri ya da gönderildiği yer değişirse oradaki `IZIN_SURUMU` büyütülür ki izin yeniden sorulsun.
+
+## Gizlilik, koşullar ve lisanslar
+
+Metinler `gizlilik.html`, `kosullar.html` ve `lisanslar.html` dosyalarındadır. Uygulama onları panelde gösterir, site de `uygulama/` altındaki aynı sayfalara bağlanır. Uygulamanın sakladığı ya da gönderdiği veri değişirse gizlilik metni de aynı değişiklikte güncellenmelidir.
+
 ## Android
 
 JDK 21 ve Android SDK gerekir. SDK'nın yerini `android/local.properties` dosyasında `sdk.dir` ile belirt.
