@@ -1,7 +1,7 @@
 // İnternetsiz çalışma. Derlemede vite.config.ts dosya listesini ve sürümü doldurur.
-const DOSYALAR = ["assets/android-b-1LHWOO.js","assets/index-B1zY0-qa.js","assets/index-DI3GPr-H.css","assets/onest-latin-ext-wght-normal-CsKv2t6p.woff2","assets/onest-latin-wght-normal-BQU5jOw5.woff2","assets/web-2E_JsC1k.js","index.html","manifest.webmanifest","simge-180.png","simge-192.png","simge-512.png"]
+const DOSYALAR = ["assets/android-HzRO57Y1.js","assets/index-CXr4od6V.js","assets/onest-latin-ext-wght-normal-CsKv2t6p.woff2","assets/onest-latin-wght-normal-BQU5jOw5.woff2","assets/style-BfLjuJqt.css","assets/web-BZ8n_N4o.js","gizlilik.html","index.html","kosullar.html","lisanslar.html","manifest.webmanifest","simge-180.png","simge-192.png","simge-512.png"]
 const ON_EK = 'bilfeed-'
-const ONBELLEK = ON_EK + '9f4cf0e2d6ed'
+const ONBELLEK = ON_EK + '8981703fac71'
 
 self.addEventListener('install', (olay) => {
   olay.waitUntil(
@@ -29,7 +29,9 @@ self.addEventListener('activate', (olay) => {
 self.addEventListener('fetch', (olay) => {
   const istek = olay.request
   if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin) return
-  const aranan = istek.mode === 'navigate' ? 'index.html' : istek
+  // Gizlilik gibi ayrı sayfalar kendi adresinde, kalan her adres uygulamada açılır.
+  const sayfa = DOSYALAR.includes(new URL(istek.url).pathname.split('/').pop())
+  const aranan = istek.mode === 'navigate' && !sayfa ? 'index.html' : istek
   olay.respondWith(
     caches
       .open(ONBELLEK)
