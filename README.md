@@ -5,6 +5,7 @@ Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin 
 - Fiş önce telefonun içinde okunur. Okunanlar toplamı tutmazsa istersen AI'a okutabilirsin; fotoğraf ancak o düğmeye basınca Google'a gider.
 - Hesap yalnızca cihazda saklanır, internetsiz de çalışır.
 - Fiş çekme yalnızca Android uygulamasında var. Web sürümünde kalemler elle yazılır.
+- iPhone'da https://sweng-batutastan.github.io/Bilfeed/uygulama/ adresi Safari'de açılıp ana ekrana eklenir.
 
 ## Geliştirme
 
@@ -14,6 +15,8 @@ npm run dev     # tarayıcıda aç
 npm test        # testler
 npm run build   # web sürümünü derle
 ```
+
+`main` dalına giren her değişiklikte [`web.yml`](.github/workflows/web.yml) web sürümünü derler ve `gh-pages` dalındaki `uygulama/` klasörüne koyar. O klasör elle değiştirilmez; dalın kalanı indirme sitesidir.
 
 ## AI ile okuma
 
