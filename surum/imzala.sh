@@ -3,19 +3,19 @@
 set -euo pipefail
 . "$(dirname "$0")/ortak.sh"
 
-[ -n "${IMZA_ANAHTARI:-}" ] || dur "IMZA_ANAHTARI, GitHub'daki imza ortamına eklenmemiş."
-[ -n "${IMZA_SIFRESI:-}" ] || dur "IMZA_SIFRESI, GitHub'daki imza ortamına eklenmemiş."
+[ -n "${KEYSTORE_BASE64:-}" ] || dur "KEYSTORE_BASE64, GitHub'daki imzalama ortamına eklenmemiş."
+[ -n "${KEYSTORE_PASSWORD:-}" ] || dur "KEYSTORE_PASSWORD, GitHub'daki imzalama ortamına eklenmemiş."
 
 umask 077
 gecici=$(mktemp -d)
 trap 'rm -rf "$gecici"' EXIT
-printf %s "$IMZA_ANAHTARI" | tr -d '[:space:]' | base64 -d >"$gecici/anahtar.jks" \
-  || dur "IMZA_ANAHTARI base64 olarak okunamadı."
-unset IMZA_ANAHTARI
+printf %s "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d >"$gecici/anahtar.jks" \
+  || dur "KEYSTORE_BASE64 base64 olarak okunamadı."
+unset KEYSTORE_BASE64
 
 apksigner sign --ks "$gecici/anahtar.jks" --ks-key-alias bilfeed \
-  --ks-pass env:IMZA_SIFRESI --out "$2" "$1" \
+  --ks-pass env:KEYSTORE_PASSWORD --out "$2" "$1" \
   || dur "İmzalanamadı. Anahtar ya da şifre yanlış olabilir."
-unset IMZA_SIFRESI
+unset KEYSTORE_PASSWORD
 
 bash "$(dirname "$0")/denetle.sh" "$2"

@@ -60,7 +60,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.derle.outputs.yeni == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: imza
+    environment: imzalama
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,8 +71,8 @@ jobs:
           path: imzasiz
       - name: İmzala ve imzayı doğrula
         env:
-          IMZA_ANAHTARI: ${{ secrets.IMZA_ANAHTARI }}
-          IMZA_SIFRESI: ${{ secrets.IMZA_SIFRESI }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SURUM: ${{ needs.derle.outputs.surum }}
           KOD: ${{ needs.derle.outputs.kod }}
         run: bash surum/imzala.sh imzasiz/app-release-unsigned.apk "Bilfeed-$SURUM.apk"

@@ -37,6 +37,6 @@ cd android
 2. Yenilikleri Türkçe olarak `surum-notlari/<sürüm>.md` dosyasına yaz.
 3. `main` dalına birleştir.
 
-Gerisini GitHub Actions yapar ([`surum.yml`](.github/workflows/surum.yml)): APK'yı derler, `imza` ortamındaki onaydan sonra imzalar, imzanın önceki sürümlerle aynı olduğunu doğrular ve ön sürüm olarak yayınlar. Telefonda denedikten sonra sürümün "pre-release" işaretini GitHub'da kaldır. Sürüm numarası değişmeyen birleştirmeler yayın çıkarmaz.
+Gerisini GitHub Actions yapar ([`surum.yml`](.github/workflows/surum.yml)): APK'yı derler, `imzalama` ortamındaki onaydan sonra imzalar, imzanın önceki sürümlerle aynı olduğunu doğrular ve ön sürüm olarak yayınlar. Telefonda denedikten sonra sürümün "pre-release" işaretini GitHub'da kaldır. Sürüm numarası değişmeyen birleştirmeler yayın çıkarmaz.
 
-Anahtar ve şifre yalnızca `imza` ortamının gizli alanlarında durur (`IMZA_ANAHTARI`, `IMZA_SIFRESI`).
+Anahtar ve şifre yalnızca `imzalama` ortamının gizli alanlarında durur (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`).
