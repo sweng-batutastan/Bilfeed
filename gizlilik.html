@@ -13,10 +13,10 @@
     <main class="metin">
       <h1>Gizlilik</h1>
       <p class="soluk">Son güncelleme: 27 Aralık 2026. Bilfeed 1.6 ve sonrası için geçerlidir.</p>
-      <p><strong>Kısaca:</strong> Hesapların, grupların ve arkadaşlarının adları yalnızca senin cihazında durur, bize gelmez. Reklam yok, üyelik yok, seni izleyen bir araç yok. Fişin fotoğrafı ancak “AI ile yeniden oku” düğmesine basıp izin verirsen cihazından çıkar.</p>
+      <p><strong>Kısaca:</strong> Hesapların, grupların ve arkadaşlarının adları yalnızca senin cihazında durur, bize gelmez. Reklam yok, üyelik yok, seni izleyen bir araç yok. Fişin fotoğrafı da cihazından çıkmaz.</p>
 
       <h2>Bilfeed’i kim yapıyor?</h2>
-      <p>Bilfeed’i GitHub’daki <a href="https://github.com/sweng-batutastan">sweng-batutastan</a> hesabının sahibi bireysel olarak geliştirir ve ücretsiz dağıtır. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) bakımından, aşağıda bize ulaştığı yazılan verilerin sorumlusu odur.</p>
+      <p>Bilfeed’i GitHub’daki <a href="https://github.com/sweng-batutastan">sweng-batutastan</a> hesabının sahibi bireysel olarak geliştirir ve ücretsiz dağıtır. Uygulama ona hiçbir veri göndermez. Bize yazarsan ilettiğin bilgilerin 6698 sayılı Kişisel Verilerin Korunması Kanunu’na (KVKK) göre sorumlusu odur.</p>
 
       <h2>Cihazında kalanlar</h2>
       <ul>
@@ -26,17 +26,8 @@
         <li>Geçmiş hesapları ve grupları uygulamadan silebilirsin. Uygulamayı kaldırınca ya da tarayıcıda site verilerini temizleyince hepsi silinir ve geri getirilemez.</li>
       </ul>
 
-      <h2>“AI ile yeniden oku” düğmesi</h2>
-      <p>Yalnızca Android uygulamasında vardır ve kullanmak zorunda değilsin. Basıp izin verirsen şunlar olur:</p>
-      <ul>
-        <li><strong>Ne gider?</strong> Fişin küçültülmüş fotoğrafı ve bağlantının IP adresi. Fotoğrafın içindeki konum gibi gizli bilgiler gönderilmeden önce atılır. Hesapların ve arkadaşlarının adları gitmez.</li>
-        <li><strong>Nereye gider?</strong> Önce Cloudflare üzerinde çalışan Bilfeed aracısına, oradan Google’ın Gemini hizmetine. İkisi de yurt dışındadır. IP adresini Google’a iletmeyiz.</li>
-        <li><strong>Neden?</strong> Fotoğraf, fişteki kalemleri okumak için gider. IP adresi, günlük okuma sınırını uygulamak ve kötüye kullanımı önlemek için sayılır.</li>
-        <li><strong>Hukuki sebep:</strong> Açık rızan (KVKK madde 5/1 ve 9). İzni uygulamadaki “Hakkında ve gizlilik” panelinden istediğin an geri alabilirsin.</li>
-        <li><strong>Ne kadar kalır?</strong> Bilfeed aracısı fotoğrafı saklamaz. IP adresi, sonraki günlerde yapılan ilk AI okumasında silinir. Hata olursa yalnızca hatanın nedeni en çok 7 gün günlükte durur.</li>
-        <li><strong>Google ne yapar?</strong> Google’ın ücretsiz hizmetini kullanıyoruz. Google bu hizmete gönderilenleri ürünlerini geliştirmek için kullanabilir ve çalışanları görebilir. Gönderilen fotoğrafı Google’dan geri alamayız. Ayrıntısı <a href="https://ai.google.dev/gemini-api/terms">Gemini API koşullarında</a> ve <a href="https://policies.google.com/privacy?hl=tr">Google Gizlilik Politikası’nda</a> yazar.</li>
-      </ul>
-      <p>Bu yüzden üstünde ad, telefon, adres ya da kart numarası gibi kişisel bilgi olan fişleri AI’a gönderme. AI ile okuma 18 yaşından küçükler için değildir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre’de kapalıdır.</p>
+      <h2>AI ile okuma</h2>
+      <p>1.6 sürümünde kapalıdır, fiş fotoğrafın cihazından çıkmaz. 1.4, 1.4.1 ve 1.5 sürümlerindeki “AI ile yeniden oku” düğmesi ise fotoğrafı Cloudflare üzerinden Google’a gönderir. Bu sürümlerden birini kullanıyorsan uygulamayı güncelle.</p>
 
       <h2>Telefondaki yazı okuyucu</h2>
       <p>Android uygulaması fişi Google ML Kit ile okur. Fotoğraf ve okunan yazı bu sırada telefondan çıkmaz. ML Kit, çalışmasını ölçmek için Google’a teknik bilgiler gönderir: cihaz ve uygulama bilgisi, kuruluma özel bir numara, okuma süresi, resmin boyutu ve hata kodları gibi. Bu bilgiler bize gelmez. Ayrıntısı <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit sayfasında</a> yazar.</p>
@@ -47,14 +38,14 @@
       <h2>İzinler</h2>
       <ul>
         <li><strong>Kamera:</strong> Fiş çekmek için. Vermezsen galeriden seçebilir ya da kalemleri elle yazabilirsin.</li>
-        <li><strong>İnternet:</strong> AI ile okumak için. Uygulamanın kalanı internetsiz çalışır.</li>
+        <li><strong>İnternet:</strong> ML Kit’in yukarıdaki teknik bilgileri için. Uygulama internetsiz de çalışır.</li>
       </ul>
 
       <h2>Hakların ve iletişim</h2>
       <p>KVKK madde 11’e göre verinin işlenip işlenmediğini sorabilir, bilgi alabilir, düzeltilmesini ya da silinmesini isteyebilir, zarar gördüysen giderilmesini talep edebilirsin. Bunun için <a href="https://github.com/sweng-batutastan/Bilfeed/issues">Bilfeed’in GitHub sayfasına</a> yaz. Orası herkese açıktır, o yüzden kişisel bilgilerini yazma. En geç 30 gün içinde yanıt veririz. Yanıt yetersizse Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsin.</p>
 
       <h2>Değişiklikler</h2>
-      <p>Bu metin değişirse yeni hâli ve tarihi burada yayınlanır. AI’a gönderilenler değişirse uygulama izni yeniden ister.</p>
+      <p>Bu metin değişirse yeni hâli ve tarihi burada yayınlanır. AI ile okuma yeniden açılırsa uygulama önce ne gönderildiğini anlatır ve iznini ister.</p>
     </main>
     <footer class="metin-alt">
       <a href="../">Bilfeed ana sayfa</a>

@@ -3,8 +3,11 @@ import { EN_BUYUK_ADET } from './duzenle'
 import { kalemYap, type Fis, type FisKalemi } from './fis'
 import { EN_BUYUK_TUTAR } from './para'
 
-/** Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez. */
-export const AI_ADRESI: string = 'https://bilfeed-fis.batutastan10.workers.dev'
+/**
+ * Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez.
+ * 1.6'da bilerek kapalı: ücretsiz Gemini'nin koşulları kişisel veri gönderilmesine izin vermez.
+ */
+export const AI_ADRESI: string = ''
 
 /** Worker en çok 37 saniye bekler; yavaş internette yüklemeye de pay kalsın. */
 const BEKLEME = 60_000

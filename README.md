@@ -2,7 +2,7 @@
 
 Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin yediğini seç, kimin ne ödeyeceğini gör ve özet kartını WhatsApp'ta paylaş.
 
-- Fiş önce telefonun içinde okunur. Okunanlar toplamı tutmazsa istersen AI'a okutabilirsin; fotoğraf ancak o düğmeye basınca Google'a gider.
+- Fiş önce telefonun içinde okunur. Fotoğraf telefondan çıkmaz.
 - Sık bölüştüğün kişileri grup olarak kaydet, masaya tek dokunuşla ekle.
 - Biten hesaplar tarihi ve yeriyle Geçmiş'te durur.
 - Her şey yalnızca cihazda saklanır, internetsiz de çalışır.
@@ -21,6 +21,8 @@ npm run build   # web sürümünü derle
 `main` dalına giren her değişiklikte [`web.yml`](.github/workflows/web.yml) web sürümünü derler ve `gh-pages` dalındaki `uygulama/` klasörüne koyar. O klasör elle değiştirilmez; dalın kalanı indirme sitesidir.
 
 ## AI ile okuma
+
+1.6'da kapalıdır: ücretsiz Gemini'nin koşulları kişisel veri gönderilmesine izin vermez. Yeniden açmadan önce `gizlilik.html` ve `kosullar.html` güncellenmelidir.
 
 Uygulama Gemini'ye [`sunucu/`](sunucu/) içindeki Cloudflare Worker üzerinden ulaşır. Worker'ın adresi `src/aiFis.ts` içindeki `AI_ADRESI` değeridir; boş bırakılırsa AI düğmesi görünmez.
 
