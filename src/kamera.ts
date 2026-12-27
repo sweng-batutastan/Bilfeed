@@ -1,8 +1,8 @@
 // Uygulama içindeki tam ekran kamera. Yalnızca fotoğrafı alır; okuma fisPaneli.ts'dedir.
 import { el } from './arayuz'
 
-/** Bazı telefonlar fotoğraf isteğini yanıtsız bırakır; o zaman görüntüdeki kare alınır. */
-const FOTOGRAF_BEKLEME = 4000
+/** Fişin ucu ekrandan az taştıysa satırın sonundaki fiyat kaybolmasın. */
+const KENAR_PAYI = 1.1
 
 /** TypeScript'in tanımadığı, Android'de bulunan flaş ve netleme ayarları. */
 type KameraAyari = MediaTrackConstraintSet & { torch?: boolean; focusMode?: string }
@@ -45,25 +45,24 @@ function hataMetni(e: unknown): string {
   return 'Kamera burada açılamadı. Telefonun kamera uygulamasını kullanabilirsin.'
 }
 
-/** Görüntüdeki kareyi tuvale alır; okuma sürerken ekranda bu kare durur. */
+/**
+ * Görüntünün ekranda görünen bölümünü tuvale alır; okuma sürerken ekranda bu kare durur.
+ * ImageCapture.takePhoto kullanılmaz: Android'de kamerayı yeniden başlatıp netlik ve ışık
+ * oturmadan çeker, fiş de okunamaz.
+ */
 async function kareAl(video: HTMLVideoElement, tuval: HTMLCanvasElement): Promise<Blob> {
-  tuval.width = video.videoWidth
-  tuval.height = video.videoHeight
-  tuval.getContext('2d')!.drawImage(video, 0, 0)
+  const { videoWidth, videoHeight, clientWidth, clientHeight } = video
+  const oran = Math.min(videoWidth / clientWidth, videoHeight / clientHeight)
+  const en = Math.min(videoWidth, Math.round(clientWidth * oran * KENAR_PAYI))
+  const boy = Math.min(videoHeight, Math.round(clientHeight * oran * KENAR_PAYI))
+  tuval.width = en
+  tuval.height = boy
+  tuval
+    .getContext('2d')!
+    .drawImage(video, (videoWidth - en) / 2, (videoHeight - boy) / 2, en, boy, 0, 0, en, boy)
   return new Promise((tamam, hata) =>
     tuval.toBlob((b) => (b ? tamam(b) : hata(new Error('Kare alınamadı'))), 'image/jpeg', 0.92),
   )
-}
-
-/** Tam çözünürlüklü fotoğraf; telefon veremezse null. */
-async function fotografAl(iz: MediaStreamTrack): Promise<Blob | null> {
-  if (!('ImageCapture' in window)) return null
-  const sure = new Promise<null>((tamam) => setTimeout(() => tamam(null), FOTOGRAF_BEKLEME))
-  try {
-    return await Promise.race([new ImageCapture(iz).takePhoto(), sure])
-  } catch {
-    return null
-  }
 }
 
 export function kameraAc(olaylar: KameraOlaylari): Kamera {
@@ -190,8 +189,9 @@ export function kameraAc(olaylar: KameraOlaylari): Kamera {
         audio: false,
         video: {
           facingMode: { ideal: 'environment' },
-          width: { ideal: 1920 },
-          height: { ideal: 1440 },
+          // Fotoğraf bu görüntüden alınır; fişteki küçük yazılar okunacak kadar büyük olmalı.
+          width: { ideal: 2560 },
+          height: { ideal: 1920 },
         },
       })
       if (buIstek !== istek) {
@@ -226,15 +226,12 @@ export function kameraAc(olaylar: KameraOlaylari): Kamera {
   }
 
   async function cek(): Promise<void> {
-    const iz = akis?.getVideoTracks()[0]
-    if (!iz || mesgul) return
+    if (!akis || mesgul) return
     mesgul = true
     try {
       const kareIstegi = kareAl(video, tuval)
       durumYaz('okunuyor')
-      const kare = await kareIstegi
-      // Fotoğraf isteği flaşı söndürebilir; flaş açıkken ekranda görülen kare alınır.
-      const resim = (flasAcik ? null : await fotografAl(iz)) ?? kare
+      const resim = await kareIstegi
       if (!ekran.open) return
       // Okuma sürerken kamera ve flaş boşuna çalışmasın.
       durdur()
