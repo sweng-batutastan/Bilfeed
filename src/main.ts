@@ -1,4 +1,5 @@
 import './style.css'
+import { anaEkranOnerisi } from './anaEkran'
 import { gunuOku } from './arsiv'
 import { bolusSeridi, dene, el, renkStili, rozet } from './arayuz'
 import { degistir, dinle, geriAl, hesap, saklandi, silinen, yenidenOku } from './durum'
@@ -321,9 +322,12 @@ if ('Capacitor' in window) {
     })
   }
   void import('./android')
-} else if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+} else {
+  anaEkranOnerisi()
   // Geliştirirken önbellek eski kodu göstermesin diye yalnızca yayında açılır.
-  navigator.serviceWorker.register('./sw.js').catch((e: unknown) => {
-    console.warn('İnternetsiz çalışma açılamadı:', e)
-  })
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch((e: unknown) => {
+      console.warn('İnternetsiz çalışma açılamadı:', e)
+    })
+  }
 }

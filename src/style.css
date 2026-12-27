@@ -739,6 +739,59 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
+/* iPhone'da ana ekrana ekleme önerisi */
+#ana-ekran {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 26px;
+  background: var(--kart);
+}
+
+#ana-ekran .dugmeler {
+  margin-top: 8px;
+}
+
+#ana-ekran button {
+  min-height: 50px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.adimlar {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: adim;
+}
+
+.adimlar li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 1.0625rem;
+  counter-increment: adim;
+}
+
+.adimlar li::before {
+  content: counter(adim);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--ana-yazi);
+  background: var(--ana);
+}
+
+.adimlar .ikon {
+  vertical-align: -5px;
+}
+
 /* Özet */
 #hesap-toplam {
   margin: 4px 0 20px;
