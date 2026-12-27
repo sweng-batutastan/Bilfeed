@@ -27,6 +27,12 @@ export function renkStili(kisiler: Kisi[], id: string): string {
   return `--renk: var(--kisi-${(kisiler[sira]?.renk ?? Math.max(sira, 0)) % RENK_SAYISI})`
 }
 
+/** Tuval CSS değişkeni okuyamaz; kişinin renginin kendisini verir. */
+export function kisiRengi(kisiler: Kisi[], id: string): string {
+  const ad = /--kisi-\d+/.exec(renkStili(kisiler, id))![0]
+  return getComputedStyle(document.documentElement).getPropertyValue(ad).trim()
+}
+
 /** "Mehmet Emin" → "ME", "Ali" → "Al" */
 export function basHarfler(ad: string): string {
   const [ilk = '', ikinci] = ad.split(' ')

@@ -7,6 +7,7 @@ import { hesapla, kalemTutari, type Kalem, type Servis, type Sonuc } from './hes
 import { ozetEngeli, ozetMetni } from './ozet'
 import { kalemPaneli, kisiDuzenlePaneli, yeniHesapPaneli } from './paneller'
 import { tlYaz, tutarYaz } from './para'
+import { kartiPaylas } from './paylas'
 
 const bul = (id: string) => document.getElementById(id)!
 
@@ -179,11 +180,13 @@ function ozetEkraniniCiz(sonuc: Sonuc): void {
   bul('atanmamis').textContent =
     `${eksik} kalemi kimin paylaştığı seçilmedi. Servis payıyla ${tlYaz(sonuc.atanmamisTutar)} açıkta. Seç`
   const engel = servisHatasi.textContent
-    ? 'Kopyalamak için önce servis alanını düzelt.'
+    ? 'Paylaşmak için önce servis alanını düzelt.'
     : ozetEngeli(hesap, sonuc)
   // Seçilmemiş kalemleri yukarıdaki uyarı zaten söylüyor.
   bul('ozet-engeli').textContent = eksik ? '' : (engel ?? '')
-  ;(bul('kopyala') as HTMLButtonElement).disabled = engel !== null
+  for (const id of ['kart-paylas', 'kopyala']) {
+    ;(bul(id) as HTMLButtonElement).disabled = engel !== null
+  }
   // Hesap değişince önceki kopya eskimiştir.
   bul('kopya-durumu').textContent = ''
   bul('kopya-metni').hidden = true
@@ -242,6 +245,19 @@ function servisiOku(): void {
   // Eski servis toplamda gizlice kalmasın diye düzeltilene kadar sıfır sayılır.
   servisHatasi.textContent += ' Düzeltene kadar servis eklenmez.'
   degistir(servisDegistir(hesap, tur, ''))
+}
+
+async function ozetKartiniPaylas(): Promise<void> {
+  const durum = bul('kopya-durumu')
+  durum.textContent = ''
+  try {
+    if ((await kartiPaylas(hesap, hesapla(hesap))) === 'indirildi') {
+      durum.textContent = 'Kart indirildi. Mesajına resim olarak ekleyebilirsin.'
+    }
+  } catch (e) {
+    console.warn('Kart paylaşılamadı:', e)
+    durum.textContent = 'Kart paylaşılamadı. Özeti metin olarak kopyalayabilirsin.'
+  }
 }
 
 async function ozetiKopyala(): Promise<void> {
@@ -304,6 +320,7 @@ bul('yeni-hesap').addEventListener('click', () =>
     location.hash = ''
   }),
 )
+bul('kart-paylas').addEventListener('click', () => void ozetKartiniPaylas())
 bul('kopyala').addEventListener('click', () => void ozetiKopyala())
 addEventListener('hashchange', () => {
   ekraniSec()
