@@ -29,7 +29,9 @@ self.addEventListener('activate', (olay) => {
 self.addEventListener('fetch', (olay) => {
   const istek = olay.request
   if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin) return
-  const aranan = istek.mode === 'navigate' ? 'index.html' : istek
+  // Gizlilik gibi ayrı sayfalar kendi adresinde, kalan her adres uygulamada açılır.
+  const sayfa = DOSYALAR.includes(new URL(istek.url).pathname.split('/').pop())
+  const aranan = istek.mode === 'navigate' && !sayfa ? 'index.html' : istek
   olay.respondWith(
     caches
       .open(ONBELLEK)

@@ -108,6 +108,14 @@ test('uygunsuz istekleri Google’a göndermez', async () => {
   assert.equal(istekler.length, 0)
 })
 
+test('ücretsiz Gemini’nin sunulamadığı ülkelerden okutmaz', async () => {
+  const yanit = await gonder({ cf: { country: 'DE' } })
+  assert.equal(yanit.status, 451)
+  assert.deepEqual(await yanit.json(), { hata: 'bolge' })
+  assert.equal(istekler.length, 0)
+  assert.equal((await gonder({ cf: { country: 'TR' } })).status, 200)
+})
+
 test('Google hatalarını ayırır', async () => {
   google = () => new Response('kota', { status: 429 })
   assert.deepEqual(await (await gonder({ ip: 'a' })).json(), { hata: 'yogun' })

@@ -3,8 +3,11 @@ import { EN_BUYUK_ADET } from './duzenle'
 import { kalemYap, type Fis, type FisKalemi } from './fis'
 import { EN_BUYUK_TUTAR } from './para'
 
-/** Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez. */
-export const AI_ADRESI: string = 'https://bilfeed-fis.batutastan10.workers.dev'
+/**
+ * Yayındaki Worker'ın adresi. Boşsa AI düğmesi hiç görünmez.
+ * 1.6'da bilerek kapalı: ücretsiz Gemini'nin koşulları kişisel veri gönderilmesine izin vermez.
+ */
+export const AI_ADRESI: string = ''
 
 /** Worker en çok 37 saniye bekler; yavaş internette yüklemeye de pay kalsın. */
 const BEKLEME = 60_000
@@ -13,6 +16,7 @@ const BEKLEME = 60_000
 export class AiHatasi extends Error {}
 
 const HATALAR: Record<string, string> = {
+  bolge: 'AI ile okuma bulunduğun ülkede kapalı. Kalemleri elle düzeltebilirsin.',
   sinir: 'Bugünkü AI okuma sınırı doldu. Yarın yeniden dene ya da kalemleri elle düzelt.',
   yogun: 'AI şu an yanıt vermiyor. Biraz sonra yeniden dene.',
 }

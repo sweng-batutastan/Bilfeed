@@ -12,7 +12,8 @@
     // Sırayla denenir: ilki hızlıdır, yoğunsa ya da okuyamazsa öbürüne geçilir.
     "MODELLER": ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
     // Bir günde bütün kullanıcıların ve tek bir bağlantının okutabileceği fiş sayısı.
-    "GUNLUK_SINIR": 50,
+    // 0: AI ile okuma kapalı. Eski sürümlerdeki düğme de fotoğrafı Google'a ulaştıramaz.
+    "GUNLUK_SINIR": 0,
     "KISI_SINIRI": 10
   },
   "durable_objects": { "bindings": [{ "name": "SAYAC", "class_name": "Sayac" }] },

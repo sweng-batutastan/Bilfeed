@@ -10,6 +10,15 @@ interface Ortam extends Env {
 
 /** Android uygulamasının sayfaları bu adresten açılır. */
 const UYGULAMA = 'https://localhost'
+/**
+ * Google, ücretsiz Gemini'nin Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki
+ * kullanıcılara sunulmasına izin vermez. Ücretli kullanıma geçilirse liste boşaltılabilir.
+ */
+const KAPALI_ULKELER = new Set(
+  ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+    'IS LI NO GB CH').split(' '),
+)
+
 const EN_BUYUK_RESIM = 3 * 1024 * 1024
 /** Yoğun saatte ilk model çok geç yanıt verebiliyor; uzun beklemek yerine yedeğe geçilir. */
 const ILK_BEKLEME = 12_000
@@ -91,7 +100,7 @@ function cevap(durum: number, govde: unknown): Response {
 }
 
 /** `hata` kodlarını uygulamadaki src/aiFis.ts Türkçe mesaja çevirir. */
-const hata = (durum: number, kod: 'istek' | 'resim' | 'sinir' | 'yogun' | 'okunamadi') =>
+const hata = (durum: number, kod: 'istek' | 'bolge' | 'resim' | 'sinir' | 'yogun' | 'okunamadi') =>
   cevap(durum, { hata: kod })
 
 /** Modeller sırayla denenir; biri yoğunsa ya da okuyamazsa sıradakine geçilir. */
@@ -176,6 +185,8 @@ export default {
       })
     }
     if (istek.method !== 'POST') return hata(405, 'istek')
+
+    if (KAPALI_ULKELER.has(String(istek.cf?.country))) return hata(451, 'bolge')
 
     const boy = Number(istek.headers.get('Content-Length'))
     if (!boy || boy > EN_BUYUK_RESIM) return hata(413, 'resim')
