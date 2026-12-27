@@ -1,8 +1,8 @@
 // Kişi, kalem ve yeni hesap panelleri.
 import { basHarfler, dene, el, panelAc, renkStili } from './arayuz'
-import { degistir, hesap, sil } from './durum'
+import { gunYaz, yeniHesap } from './arsiv'
+import { degistir, durumuDegistir, gecmis, hesap, sil } from './durum'
 import {
-  bosHesap,
   EN_BUYUK_ADET,
   kalemDegistir,
   kalemEkle,
@@ -209,29 +209,38 @@ export function kalemPaneli(kalem?: Kalem): void {
 }
 
 export function yeniHesapPaneli(bitince: () => void): void {
+  const dolu = hesap.kalemler.length > 0
+  const yer = alan('Neredeydiniz?', {
+    maxlength: 40,
+    value: hesap.yer ?? '',
+    placeholder: 'İstersen yaz',
+    enterkeyhint: 'done',
+  })
+  const tarih = alan('Tarih', { type: 'date', value: hesap.tarih ?? gunYaz(), max: gunYaz() })
   const basla = (kisiler: Kisi[]) => {
-    sil('Eski hesap silindi.', { ...bosHesap(), kisiler })
+    durumuDegistir(
+      yeniHesap(gecmis, hesap, kisiler, yer.input.value, tarih.input.value),
+      dolu ? 'Hesap Geçmiş’e kaydedildi.' : 'Yeni hesap açıldı.',
+    )
     panel.close()
     bitince()
   }
   const panel = panelAc(
     'Yeni hesap',
-    el('p', { metin: 'Kalemler ve servis silinir. Aynı kişilerle devam edebilirsin.' }),
-    el(
-      'div',
-      { class: 'dugmeler' },
-      el('button', {
-        type: 'button',
-        class: 'sil',
-        metin: 'Kişileri de sil',
-        onclick: () => basla([]),
-      }),
-      el('button', {
-        type: 'button',
-        class: 'ana',
-        metin: 'Kişiler kalsın',
-        onclick: () => basla(hesap.kisiler),
-      }),
+    formYap(
+      () => basla(hesap.kisiler),
+      ...(dolu
+        ? [
+            el('p', { metin: 'Şu anki hesap Geçmiş’e kaydedilir, oradan yeniden bakabilirsin.' }),
+            el('div', { class: 'yer-ve-tarih' }, yer.kutu, tarih.kutu),
+          ]
+        : [el('p', { metin: 'Aynı kişilerle devam edebilir ya da masayı boşaltabilirsin.' })]),
+      el(
+        'div',
+        { class: 'dugmeler' },
+        el('button', { type: 'button', metin: 'Masayı boşalt', onclick: () => basla([]) }),
+        el('button', { class: 'ana', metin: 'Kişiler kalsın' }),
+      ),
     ),
   )
 }

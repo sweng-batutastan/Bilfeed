@@ -1,14 +1,18 @@
 import './style.css'
 import { anaEkranOnerisi } from './anaEkran'
-import { basHarfler, bolusSeridi, dene, el, renkStili, rozet } from './arayuz'
-import { degistir, dinle, hesap, saklandi, silinen } from './durum'
+import { gunuOku } from './arsiv'
+import { bolusSeridi, dene, el, renkStili, rozet } from './arayuz'
+import { degistir, dinle, geriAl, hesap, saklandi, silinen, yenidenOku } from './durum'
 import { kisiEkle, servisDegistir } from './duzenle'
 import { fisCek, galeridenOku } from './fisPaneli'
-import { hesapla, kalemTutari, type Kalem, type Servis, type Sonuc } from './hesap'
+import { gecmisEkraniniCiz } from './gecmisEkrani'
+import { grupPaneli, gruplariCiz } from './gruplar'
+import { hesapla, type Kalem, type Servis, type Sonuc } from './hesap'
 import { ozetEngeli, ozetMetni } from './ozet'
 import { kalemPaneli, kisiDuzenlePaneli, yeniHesapPaneli } from './paneller'
 import { tlYaz, tutarYaz } from './para'
 import { kartiPaylas } from './paylas'
+import { kalemIcerigi, paySatirlari } from './satirlar'
 
 const bul = (id: string) => document.getElementById(id)!
 
@@ -22,9 +26,6 @@ const HIZLI_SERVIS = [0, 500, 1000, 1500]
 let ozelServis = false
 
 function kalemSatiri(kalem: Kalem): HTMLElement {
-  const paylasanlar = hesap.kisiler.filter((k) => kalem.kisiler.includes(k.id))
-  // Dar şeride uzun adlar sığmaz.
-  const adYaz = paylasanlar.length > 4 ? basHarfler : (ad: string) => ad
   return el(
     'li',
     {},
@@ -36,24 +37,7 @@ function kalemSatiri(kalem: Kalem): HTMLElement {
         'data-odak': kalem.id,
         onclick: () => kalemPaneli(kalem),
       },
-      el(
-        'span',
-        { class: 'kalem-ad' },
-        kalem.ad,
-        ...(kalem.adet > 1
-          ? [el('small', { metin: ` ${kalem.adet} × ${tutarYaz(kalem.birimFiyat)}` })]
-          : []),
-      ),
-      el('span', { class: 'tutar', metin: tutarYaz(kalemTutari(kalem)) }),
-      el(
-        'span',
-        { class: 'paylasanlar' },
-        ...(paylasanlar.length
-          ? paylasanlar.map((k) =>
-              el('span', { style: renkStili(hesap.kisiler, k.id), metin: adYaz(k.ad) }),
-            )
-          : [el('span', { class: 'eksik', metin: 'Kim yedi?' })]),
-      ),
+      ...kalemIcerigi(hesap.kisiler, kalem),
     ),
   )
 }
@@ -152,29 +136,7 @@ function ozetEkraniniCiz(sonuc: Sonuc): void {
   )
   servisSeciminiCiz()
   bul('ozet').hidden = hesap.kisiler.length === 0
-  bul('ozet').replaceChildren(
-    ...sonuc.paylar.map((pay, i) => {
-      const kisi = hesap.kisiler[i]!
-      return el(
-        'li',
-        { class: 'pay' },
-        rozet(hesap.kisiler, kisi),
-        el(
-          'span',
-          { class: 'pay-bilgi' },
-          el('span', { class: 'kisi-ad', metin: kisi.ad }),
-          ...(sonuc.servis > 0
-            ? [
-                el('small', {
-                  metin: `${tutarYaz(pay.harcama)} + ${tutarYaz(pay.servis)} servis`,
-                }),
-              ]
-            : []),
-        ),
-        el('strong', { class: 'tutar', metin: tlYaz(pay.toplam) }),
-      )
-    }),
-  )
+  bul('ozet').replaceChildren(...paySatirlari(hesap, sonuc))
 
   const eksik = sonuc.atanmamisKalemler.length
   bul('atanmamis').hidden = eksik === 0
@@ -197,7 +159,9 @@ function ciz(): void {
   const sonuc = hesapla(hesap)
   hesapEkraniniCiz(sonuc)
   kisilerEkraniniCiz(sonuc)
+  gruplariCiz()
   ozetEkraniniCiz(sonuc)
+  gecmisEkraniniCiz(hesabaGec)
   bul('saklama-uyarisi').textContent = saklandi
     ? ''
     : 'Hesap bu cihaza kaydedilemedi. Uygulamayı kapatırsan girdiklerin silinir.'
@@ -205,19 +169,26 @@ function ciz(): void {
   const bildirim = bul('geri-al')
   bildirim.replaceChildren()
   if (silinen) {
-    const { mesaj, onceki } = silinen
+    const { mesaj } = silinen
     bildirim.append(
       el('span', { metin: mesaj }),
       el('button', {
         type: 'button',
         metin: 'Geri al',
         onclick: () => {
-          degistir(onceki)
+          geriAl()
           servisiYaz()
         },
       }),
     )
   }
+}
+
+/** Açık hesap değişince formu yeniler ve ilk ekrana döner. */
+function hesabaGec(): void {
+  ozelServis = false
+  servisiYaz()
+  location.hash = ''
 }
 
 /** Saklanan ya da geri alınan servisi forma yazar. */
@@ -252,7 +223,7 @@ async function ozetKartiniPaylas(): Promise<void> {
   const durum = bul('kopya-durumu')
   durum.textContent = ''
   try {
-    if ((await kartiPaylas(hesap, hesapla(hesap))) === 'indirildi') {
+    if ((await kartiPaylas(hesap, hesapla(hesap), gunuOku(hesap.tarih))) === 'indirildi') {
       durum.textContent = 'Kart indirildi. Mesajına resim olarak ekleyebilirsin.'
     }
   } catch (e) {
@@ -280,8 +251,8 @@ async function ozetiKopyala(): Promise<void> {
 
 /** Ekran adresteki #ozet ile seçilir; telefonun geri tuşu da böylece çalışır. */
 function ekraniSec(): void {
-  const ekran = location.hash === '#ozet' ? 'ozet' : location.hash === '#kisiler' ? 'kisiler' : 'hesap'
-  for (const ad of ['hesap', 'kisiler', 'ozet']) bul(`${ad}-ekrani`).hidden = ad !== ekran
+  const ekran = ['kisiler', 'ozet', 'gecmis'].find((ad) => location.hash === `#${ad}`) ?? 'hesap'
+  for (const ad of ['hesap', 'kisiler', 'ozet', 'gecmis']) bul(`${ad}-ekrani`).hidden = ad !== ekran
   document.body.dataset.ekran = ekran
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.getAttribute('href') === (ekran === 'hesap' ? '#' : `#${ekran}`)) {
@@ -314,15 +285,15 @@ kisiFormu.addEventListener('submit', (olay) => {
   ad.focus()
 })
 kisiFormu.addEventListener('input', () => (bul('kisi-hata').textContent = ''))
-bul('yeni-hesap').addEventListener('click', () =>
-  yeniHesapPaneli(() => {
-    ozelServis = false
-    servisiYaz()
-    location.hash = ''
-  }),
-)
+bul('yeni-hesap').addEventListener('click', () => yeniHesapPaneli(hesabaGec))
+bul('grup-kaydet').addEventListener('click', () => grupPaneli())
 bul('kart-paylas').addEventListener('click', () => void ozetKartiniPaylas())
 bul('kopyala').addEventListener('click', () => void ozetiKopyala())
+// Tarayıcıda iki sekme açıksa biri ötekinin kaydettiğini ezmesin.
+addEventListener('storage', () => {
+  yenidenOku()
+  servisiYaz()
+})
 addEventListener('hashchange', () => {
   ekraniSec()
   document.querySelector<HTMLElement>('.ekran:not([hidden]) :not([hidden]) > h1, .ekran:not([hidden]) > h1')?.focus()
