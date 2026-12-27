@@ -57,7 +57,8 @@ jobs:
       - name: uygulama/ klasörünü yenile
         run: |
           test -s web/index.html && test -s web/sw.js
-          rsync -a --delete web/ site/uygulama/
+          # Dosyalar aynı saniyede indiği için boyut ve tarih yetmez; sw.js'in boyu hiç değişmez.
+          rsync -a --checksum --delete web/ site/uygulama/
           cd site
           git add -A uygulama
           if git diff --cached --quiet; then
