@@ -1,6 +1,6 @@
 # Bilfeed
 
-Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin yediğini seç, kimin ne ödeyeceğini gör ve özeti WhatsApp'a yapıştır.
+Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin yediğini seç, kimin ne ödeyeceğini gör ve özet kartını WhatsApp'ta paylaş.
 
 - Fiş önce telefonun içinde okunur. Okunanlar toplamı tutmazsa istersen AI'a okutabilirsin; fotoğraf ancak o düğmeye basınca Google'a gider.
 - Sık bölüştüğün kişileri grup olarak kaydet, masaya tek dokunuşla ekle.

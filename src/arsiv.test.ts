@@ -6,6 +6,7 @@ import {
   grupKaydet,
   grupSil,
   gunMu,
+  gunuOku,
   gunYaz,
   tarihYaz,
   yenidenAc,
@@ -20,6 +21,8 @@ const hesapYap = (...adlar: string[]) =>
 test('günler yerel saatle yazılır, geçersiz gün tanınır', () => {
   expect(gunYaz(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05')
   expect(tarihYaz('2026-12-27')).toBe('27 Aralık 2026 Pazar')
+  expect(gunYaz(gunuOku('2026-12-27'))).toBe('2026-12-27')
+  expect(gunuOku(undefined)).toBeUndefined()
   expect(gunMu('2024-02-29')).toBe(true)
   for (const x of ['2026-02-30', '2026-13-01', '', undefined]) expect(gunMu(x)).toBe(false)
 })

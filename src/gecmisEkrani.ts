@@ -1,9 +1,11 @@
 // Geçmiş ekranı: kapatılmış hesapların listesi ve tek hesabın dökümü.
 import { el, panelAc, rozet } from './arayuz'
-import { gecmistenSil, tarihYaz, yenidenAc, type GecmisHesap } from './arsiv'
+import { gecmistenSil, gunuOku, tarihYaz, yenidenAc, type GecmisHesap } from './arsiv'
 import { durumuDegistir, gecmis, hesap } from './durum'
 import { hesapla } from './hesap'
+import { ozetEngeli } from './ozet'
 import { tlYaz } from './para'
+import { kartiPaylas } from './paylas'
 import { kalemIcerigi, paySatirlari } from './satirlar'
 
 const EN_COK_ROZET = 5
@@ -45,6 +47,18 @@ export function gecmisEkraniniCiz(acilinca: () => void): void {
 function gecmisPaneli(kayit: GecmisHesap, acilinca: () => void): void {
   const eski = kayit.hesap
   const sonuc = hesapla(eski)
+  const paylasimDurumu = el('p', { role: 'status' })
+  const paylas = async () => {
+    paylasimDurumu.textContent = ''
+    try {
+      if ((await kartiPaylas(eski, sonuc, gunuOku(eski.tarih))) === 'indirildi') {
+        paylasimDurumu.textContent = 'Kart indirildi. Mesajına resim olarak ekleyebilirsin.'
+      }
+    } catch (e) {
+      console.warn('Kart paylaşılamadı:', e)
+      paylasimDurumu.textContent = 'Kart paylaşılamadı.'
+    }
+  }
   const panel = panelAc(
     yerAdi(kayit),
     el(
@@ -82,6 +96,7 @@ function gecmisPaneli(kayit: GecmisHesap, acilinca: () => void): void {
       ...(hesap.kalemler.length
         ? [el('p', { class: 'soluk', metin: 'Yeniden açarsan şu an açık olan hesap Geçmiş’e geçer.' })]
         : []),
+      paylasimDurumu,
     ),
     el(
       'div',
@@ -97,7 +112,6 @@ function gecmisPaneli(kayit: GecmisHesap, acilinca: () => void): void {
       }),
       el('button', {
         type: 'button',
-        class: 'ana',
         metin: 'Yeniden aç',
         onclick: () => {
           durumuDegistir(yenidenAc(gecmis, hesap, kayit.id), `${yerAdi(kayit)} yeniden açıldı.`)
@@ -105,6 +119,10 @@ function gecmisPaneli(kayit: GecmisHesap, acilinca: () => void): void {
           acilinca()
         },
       }),
+      // Paylaşanı seçilmemiş kalem varsa kart eksik çıkardı; önce yeniden açılmalı.
+      ...(ozetEngeli(eski, sonuc) === null
+        ? [el('button', { type: 'button', class: 'ana', metin: 'Kartı paylaş', onclick: paylas })]
+        : []),
     ),
   )
 }

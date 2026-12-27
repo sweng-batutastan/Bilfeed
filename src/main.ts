@@ -1,4 +1,5 @@
 import './style.css'
+import { gunuOku } from './arsiv'
 import { bolusSeridi, dene, el, renkStili, rozet } from './arayuz'
 import { degistir, dinle, geriAl, hesap, saklandi, silinen, yenidenOku } from './durum'
 import { kisiEkle, servisDegistir } from './duzenle'
@@ -9,6 +10,7 @@ import { hesapla, type Kalem, type Servis, type Sonuc } from './hesap'
 import { ozetEngeli, ozetMetni } from './ozet'
 import { kalemPaneli, kisiDuzenlePaneli, yeniHesapPaneli } from './paneller'
 import { tlYaz, tutarYaz } from './para'
+import { kartiPaylas } from './paylas'
 import { kalemIcerigi, paySatirlari } from './satirlar'
 
 const bul = (id: string) => document.getElementById(id)!
@@ -140,11 +142,13 @@ function ozetEkraniniCiz(sonuc: Sonuc): void {
   bul('atanmamis').textContent =
     `${eksik} kalemi kimin paylaştığı seçilmedi. Servis payıyla ${tlYaz(sonuc.atanmamisTutar)} açıkta. Seç`
   const engel = servisHatasi.textContent
-    ? 'Kopyalamak için önce servis alanını düzelt.'
+    ? 'Paylaşmak için önce servis alanını düzelt.'
     : ozetEngeli(hesap, sonuc)
   // Seçilmemiş kalemleri yukarıdaki uyarı zaten söylüyor.
   bul('ozet-engeli').textContent = eksik ? '' : (engel ?? '')
-  ;(bul('kopyala') as HTMLButtonElement).disabled = engel !== null
+  for (const id of ['kart-paylas', 'kopyala']) {
+    ;(bul(id) as HTMLButtonElement).disabled = engel !== null
+  }
   // Hesap değişince önceki kopya eskimiştir.
   bul('kopya-durumu').textContent = ''
   bul('kopya-metni').hidden = true
@@ -214,6 +218,19 @@ function servisiOku(): void {
   degistir(servisDegistir(hesap, tur, ''))
 }
 
+async function ozetKartiniPaylas(): Promise<void> {
+  const durum = bul('kopya-durumu')
+  durum.textContent = ''
+  try {
+    if ((await kartiPaylas(hesap, hesapla(hesap), gunuOku(hesap.tarih))) === 'indirildi') {
+      durum.textContent = 'Kart indirildi. Mesajına resim olarak ekleyebilirsin.'
+    }
+  } catch (e) {
+    console.warn('Kart paylaşılamadı:', e)
+    durum.textContent = 'Kart paylaşılamadı. Özeti metin olarak kopyalayabilirsin.'
+  }
+}
+
 async function ozetiKopyala(): Promise<void> {
   const metin = ozetMetni(hesap, hesapla(hesap))
   const kutu = bul('kopya-metni') as HTMLTextAreaElement
@@ -269,6 +286,7 @@ kisiFormu.addEventListener('submit', (olay) => {
 kisiFormu.addEventListener('input', () => (bul('kisi-hata').textContent = ''))
 bul('yeni-hesap').addEventListener('click', () => yeniHesapPaneli(hesabaGec))
 bul('grup-kaydet').addEventListener('click', () => grupPaneli())
+bul('kart-paylas').addEventListener('click', () => void ozetKartiniPaylas())
 bul('kopyala').addEventListener('click', () => void ozetiKopyala())
 // Tarayıcıda iki sekme açıksa biri ötekinin kaydettiğini ezmesin.
 addEventListener('storage', () => {

@@ -33,6 +33,11 @@ export function gunMu(x: unknown): x is string {
   return !Number.isNaN(an.getTime()) && an.toISOString().startsWith(x)
 }
 
+/** Yerel saatle o günün öğleni; gün yoksa ya da geçersizse undefined. */
+export function gunuOku(gun: string | undefined): Date | undefined {
+  return gunMu(gun) ? new Date(`${gun}T12:00:00`) : undefined
+}
+
 /** "2026-12-27" → "27 Aralık 2026 Pazar" */
 export function tarihYaz(gun: string): string {
   return new Date(`${gun}T00:00:00Z`).toLocaleDateString('tr-TR', {
