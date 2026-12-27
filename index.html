@@ -45,6 +45,14 @@
     </header>
 
     <main id="hesap-ekrani" class="ekran">
+      <section id="ana-ekran" aria-labelledby="ana-ekran-baslik" hidden>
+        <h2 id="ana-ekran-baslik">Bilfeed’i ana ekranına ekle</h2>
+        <p>Uygulama gibi açılır, internetsiz de çalışır.</p>
+        <div class="dugmeler">
+          <button id="ana-ekran-gizle" type="button">Şimdi değil</button>
+          <button id="ana-ekran-goster" type="button" class="ana" data-odak="ana-ekran">Nasıl eklenir?</button>
+        </div>
+      </section>
       <ul id="kisiler" aria-label="Masadakiler"></ul>
       <div class="fis">
         <div class="fis-kagit">
@@ -84,6 +92,16 @@
           <path fill="url(#kivrim)" d="M0 46L25 17C30 11 37 11 43 13C56 18 62 32 66 46Z" />
         </svg>
       </div>
+      <template id="ana-ekran-adimlari">
+        <ol class="adimlar">
+          <li>
+            <span>Safari’de <strong>Paylaş</strong> simgesine <svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.5L16 7M8.5 10.5H6v10h12v-10h-2.500" /></svg> dokun. Görünmüyorsa önce <strong>•••</strong> düğmesine bas.</span>
+          </li>
+          <li><span>Listeyi kaydır, <strong>Ana Ekrana Ekle</strong>’yi seç.</span></li>
+          <li><span><strong>Web Uygulaması Olarak Aç</strong> görünüyorsa açık bırak, sonra <strong>Ekle</strong>’ye bas.</span></li>
+        </ol>
+        <p class="soluk">Ana ekrandaki Bilfeed boş bir hesapla başlar. Hesabı ekledikten sonra orada yaz.</p>
+      </template>
     </main>
 
     <main id="kisiler-ekrani" class="ekran" hidden>
