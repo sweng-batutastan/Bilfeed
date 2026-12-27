@@ -30,3 +30,13 @@ cd android
 ```
 
 Çıkan APK imzasızdır. İmza anahtarı bu depoda yoktur ve hiçbir zaman eklenmemelidir.
+
+## Yeni sürüm çıkarma
+
+1. `android/app/build.gradle` içinde `versionName` ve `versionCode` değerini, `package.json` içinde `version` değerini büyüt.
+2. Yenilikleri Türkçe olarak `surum-notlari/<sürüm>.md` dosyasına yaz.
+3. `main` dalına birleştir.
+
+Gerisini GitHub Actions yapar ([`surum.yml`](.github/workflows/surum.yml)): APK'yı derler, `imza` ortamındaki onaydan sonra imzalar, imzanın önceki sürümlerle aynı olduğunu doğrular ve ön sürüm olarak yayınlar. Telefonda denedikten sonra sürümün "pre-release" işaretini GitHub'da kaldır. Sürüm numarası değişmeyen birleştirmeler yayın çıkarmaz.
+
+Anahtar ve şifre yalnızca `imza` ortamının gizli alanlarında durur (`IMZA_ANAHTARI`, `IMZA_SIFRESI`).
