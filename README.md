@@ -39,4 +39,4 @@ cd android
 
 Gerisini GitHub Actions yapar ([`surum.yml`](.github/workflows/surum.yml)): APK'yı derler, `imzalama` ortamındaki onaydan sonra imzalar, imzanın önceki sürümlerle aynı olduğunu doğrular ve ön sürüm olarak yayınlar. Telefonda denedikten sonra sürümün "pre-release" işaretini GitHub'da kaldır. Sürüm numarası değişmeyen birleştirmeler yayın çıkarmaz.
 
-Anahtar ve şifre yalnızca `imzalama` ortamının gizli alanlarında durur (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`).
+Anahtar ve şifre yalnızca `imzalama` ortamının gizli alanlarında durur (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`). Anahtarı yayın yapmadan denemek için Actions sayfasında "Sürüm" işini `main` dalında elle çalıştır.

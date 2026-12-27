@@ -6,12 +6,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Elle çalıştırınca anahtar denenir: APK imzalanır, doğrulanır, yayınlanmaz.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: surum-${{ github.ref }}
+  group: surum-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -45,7 +47,7 @@ jobs:
         working-directory: android
         run: bash ./gradlew assembleRelease --no-daemon
       - name: İmzasız APK'yı sakla
-        if: steps.surum.outputs.yeni == 'true'
+        if: steps.surum.outputs.yeni == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: imzasiz
@@ -57,7 +59,10 @@ jobs:
   imzala:
     name: İmzala
     needs: derle
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.derle.outputs.yeni == 'true'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.derle.outputs.yeni == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: imzalama
@@ -86,6 +91,7 @@ jobs:
   yayinla:
     name: Yayınla
     needs: [derle, imzala]
+    if: github.event_name == 'push' && needs.derle.outputs.yeni == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
