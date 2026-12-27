@@ -1,4 +1,5 @@
 // Kişi ve kalem değişiklikleri. Her işlev yeni bir hesap döndürür, eskisini bozmaz.
+import { gunYaz, type Uye } from './arsiv'
 import type { Hesap, Kalem, Kisi, Servis } from './hesap'
 import { kurusaCevir } from './para'
 
@@ -21,14 +22,16 @@ export function bosHesap(): Hesap {
   return { kisiler: [], kalemler: [], servis: { tur: 'yuzde', oran: 0 } }
 }
 
-const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
-const adiDuzelt = (ad: string) => ad.trim().replace(/\s+/g, ' ')
+export const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+export const adiDuzelt = (ad: string) => ad.trim().replace(/\s+/g, ' ')
+/** Büyük/küçük harf ayırmadan karşılaştırmak için. */
+export const adAnahtari = (ad: string) => ad.toLocaleLowerCase('tr')
 
 function kisiAdi(hesap: Hesap, girilen: string, haricId?: string): string {
   const ad = adiDuzelt(girilen)
   if (!ad) throw new GirdiHatasi('Kişinin adını yaz.')
   // Özet mesajında karışmasın diye aynı ad iki kez kullanılamaz.
-  const ayni = (k: Kisi) => k.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')
+  const ayni = (k: Kisi) => adAnahtari(k.ad) === adAnahtari(ad)
   if (hesap.kisiler.some((k) => k.id !== haricId && ayni(k))) {
     throw new GirdiHatasi(`"${ad}" zaten ekli. Ayırt edici bir ad yaz.`)
   }
@@ -64,6 +67,17 @@ export function kisiEkle(hesap: Hesap, ad: string): Hesap {
   return { ...hesap, kisiler: [...hesap.kisiler, kisi] }
 }
 
+/** Kayıtlı kişileri masaya ekler. Zaten masada olanlar atlanır; rengi boştaysa korunur. */
+export function kisileriEkle(hesap: Hesap, uyeler: Uye[]): Hesap {
+  const kisiler = [...hesap.kisiler]
+  for (const { ad, renk } of uyeler) {
+    if (kisiler.some((k) => adAnahtari(k.ad) === adAnahtari(ad))) continue
+    const dolu = kisiler.some((k) => k.renk === renk)
+    kisiler.push({ id: yeniId(), ad, renk: dolu ? bosRenk(kisiler) : renk })
+  }
+  return { ...hesap, kisiler }
+}
+
 export function kisiDegistir(hesap: Hesap, id: string, girilen: string): Hesap {
   const ad = kisiAdi(hesap, girilen, id)
   return { ...hesap, kisiler: hesap.kisiler.map((k) => (k.id === id ? { ...k, ad } : k)) }
@@ -80,7 +94,9 @@ export function kisiSil(hesap: Hesap, id: string): Hesap {
 
 export function kalemEkle(hesap: Hesap, girdi: KalemGirdisi): Hesap {
   const kalem: Kalem = { id: yeniId(), ...kalemBilgisi(girdi) }
-  return { ...hesap, kalemler: [...hesap.kalemler, kalem] }
+  // Hesap günler sonra kapatılsa da geçmişte yemeğin günüyle dursun.
+  const tarih = hesap.kalemler.length ? hesap.tarih : gunYaz()
+  return { ...hesap, tarih, kalemler: [...hesap.kalemler, kalem] }
 }
 
 /** Fişten gelen kalemleri birlikte ekler; biri hatalıysa hiçbiri eklenmez. */

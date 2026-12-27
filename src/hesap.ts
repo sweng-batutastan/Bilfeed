@@ -23,6 +23,10 @@ export interface Hesap {
   kisiler: Kisi[]
   kalemler: Kalem[]
   servis: Servis
+  /** İlk kalemin yazıldığı gün, YYYY-AA-GG. Eski kayıtlarda bulunmaz. */
+  tarih?: string
+  /** Hesabın ödendiği yer; geçmişe kaydederken yazılır. */
+  yer?: string
 }
 
 export interface KisiPayi {

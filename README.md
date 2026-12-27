@@ -3,7 +3,9 @@
 Arkadaş grupları için hesap bölme uygulaması. Fişi çek, her kalemi kimin yediğini seç, kimin ne ödeyeceğini gör ve özeti WhatsApp'a yapıştır.
 
 - Fiş önce telefonun içinde okunur. Okunanlar toplamı tutmazsa istersen AI'a okutabilirsin; fotoğraf ancak o düğmeye basınca Google'a gider.
-- Hesap yalnızca cihazda saklanır, internetsiz de çalışır.
+- Sık bölüştüğün kişileri grup olarak kaydet, masaya tek dokunuşla ekle.
+- Biten hesaplar tarihi ve yeriyle Geçmiş'te durur.
+- Her şey yalnızca cihazda saklanır, internetsiz de çalışır.
 - Fiş çekme yalnızca Android uygulamasında var. Web sürümünde kalemler elle yazılır.
 
 ## Geliştirme
